@@ -16,7 +16,7 @@ button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
 h1, h2, h3, h4, h5, p { margin: 0; }
 
-.app { max-width: 1180px; margin: 0 auto; padding: 24px 20px 64px; }
+.app { width: 100%; padding: 24px clamp(16px, 3vw, 56px) 64px; }
 
 /* header */
 .top { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -40,8 +40,8 @@ h1, h2, h3, h4, h5, p { margin: 0; }
 .seg.wide button.on.inc { background: #059669; color: #fff; }
 
 /* month bar */
-.monthbar { display: flex; align-items: center; justify-content: center; gap: 16px; margin: 28px 0 20px; }
-.monthbar h2 { min-width: 220px; text-align: center; font-size: 1.5rem; text-transform: capitalize; letter-spacing: -.01em; }
+.monthbar { display: flex; align-items: center; justify-content: flex-start; gap: 16px; margin: 28px 0 20px; }
+.monthbar h2 { min-width: 200px; text-align: center; font-size: 1.5rem; text-transform: capitalize; letter-spacing: -.01em; }
 
 /* layout */
 .layout { display: grid; grid-template-columns: 380px 1fr; gap: 20px; align-items: start; }
@@ -137,6 +137,20 @@ select.pill { width: auto; }
 .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: var(--text); color: var(--bg); padding: 12px 20px; border-radius: 14px; font-weight: 600; box-shadow: var(--shadow); z-index: 10; animation: pop .2s ease-out; }
 .toast.err { background: var(--neg); color: #fff; }
 @keyframes pop { from { opacity: 0; transform: translate(-50%, 8px); } }
+
+/* wide screens: three columns, no wasted space */
+@media (min-width: 1500px) {
+  .layout { grid-template-columns: 420px minmax(0, 1fr) minmax(0, 1.1fr); grid-template-areas: "form hero hero" "form chart list" "form budget list"; grid-template-rows: auto auto 1fr; }
+  .p-budget { align-self: start; }
+  .side, .main { display: contents; }
+  .p-form { grid-area: form; position: sticky; top: 16px; }
+  .hero { grid-area: hero; }
+  .p-chart { grid-area: chart; }
+  .p-budget { grid-area: budget; }
+  .p-list { grid-area: list; }
+  .donut { width: 220px; height: 220px; }
+}
+@media (min-width: 2100px) { .app { max-width: 2200px; margin: 0 auto; } }
 
 /* responsive */
 @media (max-width: 900px) {
