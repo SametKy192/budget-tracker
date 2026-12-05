@@ -193,7 +193,7 @@ export default function App() {
 
       <div className="layout">
         <aside className="side">
-          <section className="panel">
+          <section className="panel p-form">
             <h3>{t('newTx')}</h3>
             <form onSubmit={submit} className="form">
               <div className="seg wide">
@@ -240,7 +240,7 @@ export default function App() {
             </form>
           </section>
 
-          <section className="panel">
+          <section className="panel p-budget">
             <h3>{t('budget')}</h3>
             <p className="hint">{t('budgetHint')}</p>
             <form className="budget-form" onSubmit={(e) => { e.preventDefault(); run(() => api.setBudget(month, Number(budgetInput || 0)), t('save')); }}>
@@ -278,7 +278,7 @@ export default function App() {
             </section>
           )}
 
-          <section className="panel">
+          <section className="panel p-chart">
             <h3>{t('byCategory')}</h3>
             {summary?.byCategory.length ? (
               <div className="split">
@@ -299,7 +299,7 @@ export default function App() {
             )}
           </section>
 
-          <section className="panel">
+          <section className="panel p-list">
             <div className="panel-head">
               <h3>{t('transactions')}</h3>
               <div className="row">
