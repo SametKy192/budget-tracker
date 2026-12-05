@@ -76,7 +76,7 @@ export default function TxList({ t, lang, locale, money, groups, hasAny, filters
                 <ul className="rows">
                   {items.map((x) => (
                     <li key={x.id}>
-                      <span className="avatar"><CategoryIcon name={x.category} /></span>
+                      <CategoryIcon name={x.category} />
                       <button type="button" className="row-main" onClick={() => onEdit(x)} aria-label={`${t('edit')}: ${x.category} ${money(x.amount)}`}>
                         <b>{x.category}</b>
                         {x.note && <small>{x.note}</small>}

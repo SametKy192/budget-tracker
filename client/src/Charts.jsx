@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Target, TriangleAlert, Check, X } from 'lucide-react';
 import { CategoryIcon } from './TxPanel.jsx';
-import { parseAmount } from './ui.js';
+import { colorFor, parseAmount } from './ui.js';
 
 function LimitEditor({ t, category, current, onSave, onClose }) {
   const [value, setValue] = useState(current ? String(current).replace('.', ',') : '');
@@ -34,6 +34,13 @@ export function CategoryBars({ t, money, byCategory, total, limits, onSetLimit }
   return (
     <section className="card" aria-labelledby="cat-title">
       <h2 id="cat-title">{t('whereMoney')}</h2>
+      {byCategory.length > 0 && (
+        <div className="stack" role="img" aria-label={byCategory.map((c) => `${c.category} %${Math.round((c.total / total) * 100)}`).join(', ')}>
+          {byCategory.map((c) => (
+            <span key={c.category} style={{ flexGrow: c.total, background: colorFor(c.category) }} title={`${c.category}: ${money(c.total)}`} />
+          ))}
+        </div>
+      )}
       {byCategory.length === 0 ? (
         <p className="muted pad">{t('noExpenses')}</p>
       ) : (
@@ -44,14 +51,14 @@ export function CategoryBars({ t, money, byCategory, total, limits, onSetLimit }
             return (
               <li key={c.category}>
                 <div className="bar-head">
-                  <span className="bar-name"><CategoryIcon name={c.category} size={16} /> {c.category}</span>
+                  <span className="bar-name"><CategoryIcon name={c.category} small /> {c.category}</span>
                   <span className="bar-val">
                     <b className="num">{money(c.total)}</b>
                     <span className="muted num">{t('ofTotal', { p: Math.round((c.total / total) * 100) })}</span>
                   </span>
                 </div>
                 <div className="track" role="presentation">
-                  <div className={`fill ${over ? 'over' : ''}`} style={{ width: `${Math.max((c.total / max) * 100, 2)}%` }} />
+                  <div className={`fill ${over ? 'over' : ''}`} style={{ width: `${Math.max((c.total / max) * 100, 2)}%`, '--c': colorFor(c.category) }} />
                 </div>
                 {editing === c.category ? (
                   <LimitEditor

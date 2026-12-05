@@ -1,9 +1,25 @@
 import { useEffect, useRef } from 'react';
+import { iconNameFor } from './i18n.js';
 import {
   ShoppingCart, House, Bus, Zap, Utensils, HeartPulse, Clapperboard, Shirt, Briefcase, Banknote, Gift, Tag,
 } from 'lucide-react';
 
 export const CATEGORY_ICONS = { ShoppingCart, House, Bus, Zap, Utensils, HeartPulse, Clapperboard, Shirt, Briefcase, Banknote, Gift, Tag };
+
+const BY_ICON = {
+  ShoppingCart: '#F59E0B', House: '#6366F1', Bus: '#06B6D4', Zap: '#EAB308', Utensils: '#F97316', HeartPulse: '#EF4444',
+  Clapperboard: '#A855F7', Shirt: '#EC4899', Briefcase: '#10B981', Banknote: '#14B8A6', Gift: '#F43F5E',
+};
+const CUSTOM = ['#6366F1', '#F59E0B', '#10B981', '#EC4899', '#06B6D4', '#F97316', '#8B5CF6', '#EF4444'];
+
+// Known categories keep a fixed colour; custom ones get a stable colour from their name.
+export function colorFor(name) {
+  const known = BY_ICON[iconNameFor(name)];
+  if (known) return known;
+  let h = 0;
+  for (const ch of String(name)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return CUSTOM[h % CUSTOM.length];
+}
 
 export const pad = (n) => String(n).padStart(2, '0');
 
