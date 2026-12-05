@@ -77,8 +77,8 @@ export function StoreProvider({ children, repository = localStorageRepository }:
       .load()
       .then((stored) => {
         if (cancelled) return;
-        // First visit: start with demo data so the app never opens empty.
-        const base = stored ?? { ...buildDemoData(), settings: { ...buildDemoData().settings, theme: systemTheme() } };
+        // First visit: start empty. The welcome screen offers demo data on request.
+        const base = stored ?? buildEmptyData(systemTheme());
         const next = materializeRecurring(base, currentMonth());
         ref.current = next;
         setData(next);
