@@ -1,70 +1,30 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Plus, ChevronLeft, ChevronRight, Wallet, TriangleAlert, Undo2, X } from 'lucide-react';
 import { api } from './api.js';
-import { CATEGORIES, iconFor, translate } from './i18n.js';
-import Donut, { colorAt } from './Donut.jsx';
+import { translate } from './i18n.js';
+import { sampleCsv, shiftMonth, store, stored, todayStr } from './ui.js';
+import Summary from './Summary.jsx';
+import { CategoryBars, TrendChart } from './Charts.jsx';
+import TxList from './TxList.jsx';
+import TxPanel from './TxPanel.jsx';
+import ImportDialog from './ImportDialog.jsx';
+import SettingsMenu, { CURRENCIES } from './SettingsMenu.jsx';
 
-const pad = (n) => String(n).padStart(2, '0');
-const todayStr = () => {
-  const d = new Date();
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-};
-const shiftMonth = (m, delta) => {
-  const [y, mo] = m.split('-').map(Number);
-  const d = new Date(y, mo - 1 + delta, 1);
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
-};
-const stored = (k, fallback) => {
-  try {
-    return localStorage.getItem(k) || fallback;
-  } catch {
-    return fallback;
-  }
-};
-const store = (k, v) => {
-  try {
-    localStorage.setItem(k, v);
-  } catch {
-    /* storage unavailable */
-  }
-};
-
-const CURRENCIES = { TRY: '₺', USD: '$', EUR: '€' };
-
-function sampleCsv(month, lang) {
-  const rows = [
-    [1, 'income', 'Maaş', 32000, ''],
-    [2, 'expense', 'Kira', 12000, ''],
-    [3, 'expense', 'Market', 1850, 'Haftalık alışveriş'],
-    [5, 'expense', 'Faturalar', 1400, 'Elektrik + internet'],
-    [6, 'expense', 'Ulaşım', 450, ''],
-    [8, 'expense', 'Yeme-İçme', 780, 'Arkadaşlarla akşam yemeği'],
-    [10, 'expense', 'Eğlence', 350, 'Sinema'],
-    [12, 'expense', 'Market', 1320, ''],
-    [14, 'expense', 'Sağlık', 600, ''],
-    [15, 'income', 'Ek gelir', 4500, 'Freelance iş'],
-    [17, 'expense', 'Giyim', 1250, ''],
-  ];
-  const find = (name) => CATEGORIES.find((c) => c.tr === name);
-  const lines = ['date,type,category,amount,note'];
-  for (const [day, type, cat, amount, note] of rows) {
-    const c = find(cat);
-    lines.push(`${month}-${pad(day)},${type},${c ? c[lang] : cat},${amount},${note}`);
-  }
-  return lines.join('\n');
-}
+const fromBrowser = () => (navigator.language.startsWith('tr') ? 'tr' : 'en');
 
 export default function App() {
-  const [lang, setLang] = useState(() => stored('lang', navigator.language.startsWith('tr') ? 'tr' : 'en'));
+  const [lang, setLang] = useState(() => stored('lang', fromBrowser()));
   const [theme, setTheme] = useState(() =>
     stored('theme', window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
   );
-  const [currency, setCurrency] = useState(() => stored('currency', navigator.language.startsWith('tr') ? 'TRY' : 'USD'));
+  const [currency, setCurrency] = useState(() => stored('currency', fromBrowser() === 'tr' ? 'TRY' : 'USD'));
   const [month, setMonth] = useState(todayStr().slice(0, 7));
-  const [txs, setTxs] = useState([]);
-  const [summary, setSummary] = useState(null);
+  const [data, setData] = useState({ txs: [], summary: null, prev: null, trend: [], limits: {}, rules: [] });
+  const [filters, setFilters] = useState({ q: '', type: 'all', category: 'all' });
+  const [panel, setPanel] = useState(null);
+  const [importing, setImporting] = useState(null);
   const [toast, setToast] = useState(null);
-  const [budgetInput, setBudgetInput] = useState('');
-  const [form, setForm] = useState({ type: 'expense', amount: '', category: '', note: '', date: todayStr() });
+  const toastTimer = useRef(0);
 
   const t = useCallback((k, v) => translate(lang, k, v), [lang]);
   const locale = lang === 'tr' ? 'tr-TR' : 'en-US';
@@ -76,24 +36,33 @@ export default function App() {
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     document.documentElement.lang = lang;
+    document.title = translate(lang, 'appName');
     store('theme', theme);
     store('lang', lang);
     store('currency', currency);
   }, [theme, lang, currency]);
 
-  const notify = useCallback((text, kind = 'ok') => {
-    setToast({ text, kind });
-    setTimeout(() => setToast(null), 3000);
+  const notify = useCallback((text, { kind = 'ok', action } = {}) => {
+    clearTimeout(toastTimer.current);
+    setToast({ text, kind, action });
+    toastTimer.current = setTimeout(() => setToast(null), action ? 8000 : 4000);
   }, []);
 
   const load = useCallback(async () => {
     try {
-      const [l, s] = await Promise.all([api.list(month), api.summary(month)]);
-      setTxs(l);
-      setSummary(s);
-      setBudgetInput(s.budget ?? '');
+      const today = todayStr().slice(0, 7);
+      if (month <= today) await api.applyRecurring(month);
+      const [txs, summary, prev, trend, lim, rules] = await Promise.all([
+        api.list(month),
+        api.summary(month),
+        api.summary(shiftMonth(month, -1)),
+        api.trend(month, 6),
+        api.categoryBudgets(),
+        api.recurring(),
+      ]);
+      setData({ txs, summary, prev, trend, limits: Object.fromEntries(lim.map((l) => [l.category, l.amount])), rules });
     } catch (e) {
-      notify(`${translate(lang, 'error')}: ${e.message}`, 'err');
+      notify(`${translate(lang, 'error')}: ${e.message}`, { kind: 'err' });
     }
   }, [month, lang, notify]);
 
@@ -101,42 +70,80 @@ export default function App() {
     load();
   }, [load]);
 
-  const run = async (fn, okMsg) => {
+  const attempt = async (fn, okText, opts) => {
     try {
-      await fn();
-      if (okMsg) notify(okMsg);
+      const r = await fn();
+      if (okText) notify(okText, opts);
       await load();
+      return r;
     } catch (e) {
-      notify(`${t('error')}: ${e.message}`, 'err');
+      notify(`${t('error')}: ${e.message}`, { kind: 'err' });
+      throw e;
     }
   };
 
-  const submit = (e) => {
-    e.preventDefault();
-    if (!form.category.trim()) return notify(t('category'), 'err');
-    run(async () => {
-      await api.add({ ...form, amount: Number(form.amount) });
-      if (form.date.slice(0, 7) !== month) setMonth(form.date.slice(0, 7));
-      setForm({ ...form, amount: '', note: '' });
-    }, t('added'));
+  const saveTx = async (tx, repeat) => {
+    const editing = panel?.id;
+    try {
+      await attempt(async () => {
+        if (editing) await api.update(editing, tx);
+        else {
+          await api.add(tx);
+          if (repeat) await api.addRecurring(tx);
+        }
+        if (tx.date.slice(0, 7) !== month) setMonth(tx.date.slice(0, 7));
+      }, editing ? t('updated') : t('added'));
+      setPanel(null);
+    } catch {
+      /* toast already shown, keep the panel open */
+    }
   };
 
-  const importFile = (e) => {
-    const file = e.target.files[0];
-    e.target.value = '';
-    if (!file) return;
-    run(async () => {
-      const r = await api.importCsv(await file.text());
+  const deleteTx = async (tx) => {
+    setPanel(null);
+    const { id, ...rest } = tx;
+    try {
+      await attempt(() => api.remove(id), t('deleted'), {
+        action: {
+          label: t('undo'),
+          run: () => attempt(() => api.add(rest), t('restored')),
+        },
+      });
+    } catch {
+      /* toast already shown */
+    }
+  };
+
+  const removeRule = (rule) => attempt(() => api.removeRecurring(rule.id)).catch(() => {});
+
+  const pickFile = async (file) => {
+    try {
+      const text = await file.text();
+      setImporting({ text, preview: await api.importPreview(text) });
+    } catch (e) {
+      notify(`${t('error')}: ${e.message}`, { kind: 'err' });
+    }
+  };
+
+  const confirmImport = async (mode) => {
+    try {
+      const r = await attempt(() => api.importCsv(importing.text, mode));
+      setImporting(null);
       notify(t('imported', { n: r.imported }));
-    });
+    } catch {
+      /* toast already shown */
+    }
   };
 
   const loadSample = () =>
-    run(async () => {
-      const r = await api.importCsv(sampleCsv(month, lang));
-      await api.setBudget(month, 25000);
+    attempt(async () => {
+      const r = await api.importCsv(sampleCsv(month, lang), 'skip');
+      if (!data.summary.budget) await api.setBudget(month, 25000);
       notify(t('imported', { n: r.imported }));
-    });
+    }).catch(() => {});
+
+  const setBudget = (amount) => attempt(() => api.setBudget(month, amount), t('budgetSaved'));
+  const setLimit = (category, amount) => attempt(() => api.setCategoryBudget(category, amount), t('limitSaved'));
 
   const monthLabel = useMemo(() => {
     const [y, m] = month.split('-').map(Number);
@@ -144,202 +151,109 @@ export default function App() {
   }, [month, locale]);
 
   const groups = useMemo(() => {
+    const q = filters.q.trim().toLowerCase();
     const map = new Map();
-    for (const x of txs) map.set(x.date, [...(map.get(x.date) ?? []), x]);
+    for (const x of data.txs) {
+      if (filters.type !== 'all' && x.type !== filters.type) continue;
+      if (filters.category !== 'all' && x.category !== filters.category) continue;
+      if (q && !`${x.category} ${x.note} ${x.amount}`.toLowerCase().includes(q)) continue;
+      map.set(x.date, [...(map.get(x.date) ?? []), x]);
+    }
     return [...map.entries()];
-  }, [txs]);
+  }, [data.txs, filters]);
 
-  const fmtDay = (d) => {
-    if (d === todayStr()) return t('today');
-    const [y, m, day] = d.split('-').map(Number);
-    return new Intl.DateTimeFormat(locale, { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date(y, m - 1, day));
-  };
-
-  const budget = summary?.budget;
-  const pct = budget ? Math.round((summary.expense / budget) * 100) : null;
-  const chips = CATEGORIES.filter((c) => c.type === form.type);
+  const { summary } = data;
+  const over = summary?.budget && summary.expense > summary.budget;
+  const today = todayStr();
 
   return (
     <div className="app">
-      <header className="top">
+      <header className="topbar">
         <div className="brand">
-          <span className="logo">💰</span>
-          <div>
-            <h1>{t('title')}</h1>
-            <p>{t('subtitle')}</p>
-          </div>
+          <span className="logo"><Wallet size={18} aria-hidden="true" /></span>
+          <span className="brand-name">{t('appName')}</span>
         </div>
-        <div className="tools">
-          <select className="pill" value={currency} onChange={(e) => setCurrency(e.target.value)} aria-label="currency">
-            {Object.entries(CURRENCIES).map(([code, sym]) => (
-              <option key={code} value={code}>{sym} {code}</option>
-            ))}
-          </select>
-          <div className="seg">
-            <button className={lang === 'tr' ? 'on' : ''} onClick={() => setLang('tr')}>TR</button>
-            <button className={lang === 'en' ? 'on' : ''} onClick={() => setLang('en')}>EN</button>
-          </div>
-          <button className="pill icon" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')} aria-label="theme">
-            {theme === 'light' ? '🌙' : '☀️'}
+
+        <div className="month" role="group" aria-label={monthLabel}>
+          <button type="button" className="btn icon" onClick={() => setMonth(shiftMonth(month, -1))} aria-label={t('prevMonth')}>
+            <ChevronLeft size={18} aria-hidden="true" />
           </button>
+          <span className="month-label" aria-live="polite">{monthLabel}</span>
+          <button type="button" className="btn icon" onClick={() => setMonth(shiftMonth(month, 1))} aria-label={t('nextMonth')}>
+            <ChevronRight size={18} aria-hidden="true" />
+          </button>
+        </div>
+
+        <div className="top-actions">
+          <button type="button" className="btn primary add-btn" onClick={() => setPanel({})}>
+            <Plus size={16} aria-hidden="true" /> {t('addTx')}
+          </button>
+          <SettingsMenu
+            t={t} lang={lang} setLang={setLang} theme={theme} setTheme={setTheme}
+            currency={currency} setCurrency={setCurrency} money={money}
+            rules={data.rules} onRemoveRule={removeRule} onPickFile={pickFile}
+          />
         </div>
       </header>
 
-      <div className="monthbar">
-        <button className="pill icon" onClick={() => setMonth(shiftMonth(month, -1))} aria-label={t('prev')}>‹</button>
-        <h2>{monthLabel}</h2>
-        <button className="pill icon" onClick={() => setMonth(shiftMonth(month, 1))} aria-label={t('next')}>›</button>
-      </div>
+      <main>
+        {over && (
+          <div className="banner" role="alert">
+            <TriangleAlert size={18} aria-hidden="true" />
+            {t('budgetAlert', { n: money(summary.expense - summary.budget) })}
+          </div>
+        )}
 
-      <div className="layout">
-        <aside className="side">
-          <section className="panel p-form">
-            <h3>{t('newTx')}</h3>
-            <form onSubmit={submit} className="form">
-              <div className="seg wide">
-                <button type="button" className={form.type === 'expense' ? 'on exp' : ''} onClick={() => setForm({ ...form, type: 'expense', category: '' })}>
-                  ↓ {t('expense')}
-                </button>
-                <button type="button" className={form.type === 'income' ? 'on inc' : ''} onClick={() => setForm({ ...form, type: 'income', category: '' })}>
-                  ↑ {t('income')}
-                </button>
+        {summary ? (
+          <>
+            <Summary t={t} money={money} summary={summary} prev={data.prev} month={month} onSetBudget={setBudget} />
+            <div className="cols">
+              <div className="col">
+                <CategoryBars t={t} money={money} byCategory={summary.byCategory} total={summary.expense} limits={data.limits} onSetLimit={setLimit} />
+                <TrendChart t={t} locale={locale} money={money} data={data.trend} current={month} />
               </div>
-
-              <label className="field amount">
-                <span>{t('amount')}</span>
-                <div className="money-input">
-                  <b>{CURRENCIES[currency]}</b>
-                  <input type="number" inputMode="decimal" min="0.01" step="any" required placeholder="0,00" value={form.amount} onChange={(e) => setForm({ ...form, amount: e.target.value })} />
-                </div>
-              </label>
-
-              <div className="field">
-                <span>{t('category')}</span>
-                <div className="chips">
-                  {chips.map((c) => (
-                    <button type="button" key={c.tr} className={`chip ${form.category === c[lang] ? 'on' : ''}`} onClick={() => setForm({ ...form, category: c[lang] })}>
-                      <i>{c.icon}</i>{c[lang]}
-                    </button>
-                  ))}
-                </div>
-                <input placeholder={t('customCategory')} value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} />
-              </div>
-
-              <div className="two">
-                <label className="field">
-                  <span>{t('date')}</span>
-                  <input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
-                </label>
-                <label className="field">
-                  <span>{t('note')}</span>
-                  <input maxLength={200} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
-                </label>
-              </div>
-
-              <button className={`submit ${form.type}`}>＋ {t('add')}</button>
-            </form>
-          </section>
-
-          <section className="panel p-budget">
-            <h3>{t('budget')}</h3>
-            <p className="hint">{t('budgetHint')}</p>
-            <form className="budget-form" onSubmit={(e) => { e.preventDefault(); run(() => api.setBudget(month, Number(budgetInput || 0)), t('save')); }}>
-              <div className="money-input">
-                <b>{CURRENCIES[currency]}</b>
-                <input type="number" min="0" step="any" placeholder="0" value={budgetInput} onChange={(e) => setBudgetInput(e.target.value)} />
-              </div>
-              <button className="pill solid">{t('save')}</button>
-            </form>
-            {pct !== null && (
-              <div className="progress">
-                <div className="bar"><div className={pct > 100 ? 'over' : pct > 80 ? 'warn' : ''} style={{ width: `${Math.min(pct, 100)}%` }} /></div>
-                <div className="progress-text">
-                  <span>{t('budgetUsed', { p: pct })}</span>
-                  <b className={pct > 100 ? 'neg' : ''}>
-                    {pct > 100 ? t('budgetOver', { n: money(summary.expense - budget) }) : t('budgetLeft', { n: money(budget - summary.expense) })}
-                  </b>
-                </div>
-              </div>
-            )}
-          </section>
-        </aside>
-
-        <main className="main">
-          {summary && (
-            <section className="hero">
-              <div className="hero-main">
-                <span>{t('thisMonth')}</span>
-                <strong>{money(summary.balance)}</strong>
-              </div>
-              <div className="hero-stats">
-                <div><span>↑ {t('income')}</span><b>{money(summary.income)}</b></div>
-                <div><span>↓ {t('expense')}</span><b>{money(summary.expense)}</b></div>
-              </div>
-            </section>
-          )}
-
-          <section className="panel p-chart">
-            <h3>{t('byCategory')}</h3>
-            {summary?.byCategory.length ? (
-              <div className="split">
-                <Donut data={summary.byCategory} label={t('total')} value={money(summary.expense)} />
-                <ul className="legend">
-                  {summary.byCategory.map((c, i) => (
-                    <li key={c.category}>
-                      <i style={{ background: colorAt(i) }} />
-                      <span>{iconFor(c.category)} {c.category}</span>
-                      <em>{Math.round((c.total / summary.expense) * 100)}%</em>
-                      <b>{money(c.total)}</b>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ) : (
-              <p className="muted">{t('noExpense')}</p>
-            )}
-          </section>
-
-          <section className="panel p-list">
-            <div className="panel-head">
-              <h3>{t('transactions')}</h3>
-              <div className="row">
-                <a className="pill" href="/api/export.csv">⬇ {t('exportCsv')}</a>
-                <label className="pill">⬆ {t('importCsv')}<input type="file" accept=".csv,text/csv" hidden onChange={importFile} /></label>
+              <div className="col">
+                <TxList
+                  t={t} lang={lang} locale={locale} money={money} today={today}
+                  groups={groups} hasAny={data.txs.length > 0}
+                  filters={filters} setFilters={setFilters}
+                  onEdit={(x) => setPanel(x)} onDelete={deleteTx}
+                  onAdd={() => setPanel({})} onSample={loadSample}
+                />
               </div>
             </div>
+          </>
+        ) : (
+          <p className="muted pad" role="status">{t('loading')}</p>
+        )}
+      </main>
 
-            {txs.length === 0 ? (
-              <div className="empty">
-                <div className="empty-icon">🧾</div>
-                <h4>{t('emptyTitle')}</h4>
-                <p>{t('emptyHint')}</p>
-                <button className="pill solid" onClick={loadSample}>✨ {t('sample')}</button>
-              </div>
-            ) : (
-              groups.map(([date, items]) => (
-                <div key={date} className="day">
-                  <h5>{fmtDay(date)}</h5>
-                  <ul className="list">
-                    {items.map((x) => (
-                      <li key={x.id}>
-                        <span className={`avatar ${x.type}`}>{iconFor(x.category)}</span>
-                        <div className="meta">
-                          <b>{x.category}</b>
-                          {x.note && <small>{x.note}</small>}
-                        </div>
-                        <span className={`amt ${x.type}`}>{x.type === 'income' ? '+' : '−'}{money(x.amount)}</span>
-                        <button className="del" onClick={() => run(() => api.remove(x.id))} aria-label={t('delete')} title={t('delete')}>✕</button>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))
+      <button type="button" className="fab" onClick={() => setPanel({})} aria-label={t('addTx')}>
+        <Plus size={24} aria-hidden="true" />
+      </button>
+
+      {panel && (
+        <TxPanel
+          key={panel.id ?? 'new'}
+          t={t} lang={lang} currencySymbol={CURRENCIES[currency]} today={today}
+          initial={panel} onSave={saveTx} onDelete={deleteTx} onClose={() => setPanel(null)}
+        />
+      )}
+      {importing && <ImportDialog t={t} money={money} preview={importing.preview} onConfirm={confirmImport} onCancel={() => setImporting(null)} />}
+
+      <div className="toast-region" role="status" aria-live="polite">
+        {toast && (
+          <div className={`toast ${toast.kind}`}>
+            <span>{toast.text}</span>
+            {toast.action && (
+              <button type="button" className="toast-action" onClick={() => { const run = toast.action.run; setToast(null); Promise.resolve(run()).catch(() => {}); }}>
+                <Undo2 size={14} aria-hidden="true" /> {toast.action.label}
+              </button>
             )}
-          </section>
-        </main>
+            <button type="button" className="toast-close" onClick={() => setToast(null)} aria-label={t('close')}><X size={14} aria-hidden="true" /></button>
+          </div>
+        )}
       </div>
-
-      {toast && <div className={`toast ${toast.kind}`} role="status">{toast.text}</div>}
     </div>
   );
 }
