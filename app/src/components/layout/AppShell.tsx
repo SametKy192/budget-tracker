@@ -211,7 +211,7 @@ export function AppShell() {
     <>
       <Sidebar />
       <div className="md:pl-[72px] xl:pl-[248px]">
-        <main data-testid="content" className="mx-auto w-full max-w-[1440px] px-4 pb-[112px] pt-4 md:px-6 md:pb-8 lg:px-8">
+        <main data-testid="content" className="w-full px-4 pb-[112px] pt-4 md:px-6 md:pb-8 lg:px-8">
           <PageHeader />
           <Gate />
         </main>
