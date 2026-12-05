@@ -106,7 +106,7 @@ export default function Transactions() {
   const hasAny = data.transactions.length > 0;
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div className="flex flex-col gap-4">
       <Card aria-label="Filtreler">
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-12">
           <div className="relative sm:col-span-2 xl:col-span-4">
@@ -156,7 +156,7 @@ export default function Transactions() {
         </p>
       </Card>
 
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card className="!p-4"><p className="text-xs text-muted">Toplam Gelir</p><p className="tnum mt-1 text-xl font-bold text-income">{formatKurus(totals.income)}</p></Card>
         <Card className="!p-4"><p className="text-xs text-muted">Toplam Gider</p><p className="tnum mt-1 text-xl font-bold text-expense">{formatKurus(totals.expense)}</p></Card>
         <Card className="!p-4"><p className="text-xs text-muted">Net</p><p className="tnum mt-1 text-xl font-bold">{totals.net < 0 ? '−' : ''}{formatKurus(Math.abs(totals.net))}</p></Card>

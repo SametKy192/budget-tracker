@@ -42,8 +42,8 @@ export default function Budgets() {
   };
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
+    <div className="flex flex-col gap-4">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card aria-label="Toplam bütçe"><p className="text-sm text-muted">Toplam Bütçe</p><p className="tnum mt-2 text-[28px] font-bold leading-tight">{formatKurus(overview.limit)}</p></Card>
         <Card aria-label="Harcanan"><p className="text-sm text-muted">Harcanan</p><p className="tnum mt-2 text-[28px] font-bold leading-tight text-expense">{formatKurus(overview.spent)}</p></Card>
         <Card aria-label="Kalan"><p className="text-sm text-muted">{overview.remaining < 0 ? 'Aşılan' : 'Kalan'}</p><p className={cx('tnum mt-2 text-[28px] font-bold leading-tight', overview.remaining < 0 && 'text-expense')}>{formatKurus(Math.abs(overview.remaining))}</p></Card>
@@ -54,7 +54,7 @@ export default function Budgets() {
         <Button icon={Copy} onClick={() => (hasOwn ? setConfirmCopy(true) : copy())}>Geçen ayın bütçesini kopyala</Button>
       </div>
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {expenseCats.map((c) => {
           const limit = limitOf(c.id);
           const spent = spentBy.get(c.id) ?? 0;

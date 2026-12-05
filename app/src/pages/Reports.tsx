@@ -67,7 +67,7 @@ export default function Reports() {
   const empty = view.total === 0 && view.series.every((s) => s.income === 0);
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">{`${monthShort(view.series[0].month)} – ${monthShort(month)} dönemi`}</p>
         <Segmented
@@ -82,7 +82,7 @@ export default function Reports() {
         <Card><EmptyState icon={Receipt} title="Bu dönemde veri yok" text="Seçtiğiniz dönemde işlem bulunmuyor. Farklı bir ay veya dönem seçin." /></Card>
       ) : (
         <>
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Highlight
               icon={Tag}
               title="En Çok Harcanan Kategori"
@@ -134,7 +134,7 @@ export default function Reports() {
                   {view.rows.map((r) => {
                     const change = r.before > 0 ? Math.round(((r.amount - r.before) / r.before) * 100) : null;
                     return (
-                      <tr key={r.id} className="h-14 border-b border-line last:border-0 hover:bg-subtle">
+                      <tr key={r.id} className="h-12 border-b border-line last:border-0 hover:bg-subtle">
                         <td className="px-3"><CategoryLabel category={cats.get(r.id)} /></td>
                         <td className="tnum px-3 text-right font-medium">{formatKurus(r.amount)}</td>
                         <td className="tnum hidden px-3 text-right text-muted sm:table-cell">{r.before > 0 ? formatKurus(r.before) : '—'}</td>

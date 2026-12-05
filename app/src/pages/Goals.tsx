@@ -57,7 +57,7 @@ export default function Goals() {
   };
 
   return (
-    <div className="flex flex-col gap-4 md:gap-6">
+    <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="tnum text-muted">
           {goals.length > 0 ? `${goals.length} hedef · toplam ${formatKurus(totalSaved)} / ${formatKurus(totalTarget)} · bugün ${longDate(todayStr())}` : 'Henüz bir hedefiniz yok.'}
@@ -70,7 +70,7 @@ export default function Goals() {
           <EmptyState icon={Target} title="Henüz hedef yok" text="Acil durum fonu, tatil ya da yeni bir cihaz için birikim hedefi oluşturun." action={<Button variant="primary" icon={PiggyBank} onClick={() => setEditing('new')}>İlk hedefi ekle</Button>} />
         </Card>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 md:gap-6 xl:grid-cols-3">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
           {goals.map((g) => (
             <GoalCard key={g.id} goal={g} onAdd={() => setAdding(g)} onEdit={() => setEditing(g)} onDelete={() => remove(g)} />
           ))}
