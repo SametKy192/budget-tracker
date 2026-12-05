@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowDownCircle, ArrowUpCircle, Percent, Receipt, Wallet } from 'lucide-react';
+import { ArrowDownCircle, ArrowUpCircle, Database, HardDrive, Percent, Plus, Receipt, Upload, Wallet } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { budgetOverview, changePct, dailyLimit, expenseByCategory, sortTransactions, summarize, trend } from '../lib/calc.ts';
@@ -10,6 +10,39 @@ import { Button, Card, CardHeader, EmptyState } from '../components/ui/primitive
 import { ChangeLine, StatCard, pctChange } from '../components/features/shared.tsx';
 import { TransactionsView } from '../components/features/TransactionsView.tsx';
 import { BudgetCard, CategoryBreakdownCard, GoalsPreviewCard, TrendCard, UpcomingCard } from '../components/features/widgets.tsx';
+
+function Welcome() {
+  const store = useStore();
+  const { openAddTransaction, notify } = useUi();
+  return (
+    <Card className="mx-auto max-w-2xl" aria-labelledby="welcome-title">
+      <div className="flex flex-col items-center gap-4 px-2 py-6 text-center md:py-10">
+        <span className="grid h-14 w-14 place-items-center rounded-card bg-primary text-primary-fg"><Wallet size={28} aria-hidden="true" /></span>
+        <div>
+          <h2 id="welcome-title" className="text-xl font-bold">Bütçe Takip’e hoş geldiniz</h2>
+          <p className="mt-2 text-muted">Gelir ve giderlerinizi kaydedin, aylık bütçenizi ve birikim hedeflerinizi tek yerden takip edin.</p>
+        </div>
+        <div className="flex flex-wrap justify-center gap-2">
+          <Button variant="primary" icon={Plus} onClick={openAddTransaction}>İlk işlemini ekle</Button>
+          <Button
+            icon={Database}
+            onClick={() => {
+              store.loadDemo();
+              notify('Örnek veriler yüklendi. Ayarlar’dan istediğiniz zaman silebilirsiniz.');
+            }}
+          >
+            Örnek verilerle dene
+          </Button>
+        </div>
+        <div className="mt-2 flex max-w-md items-start gap-3 rounded-ctl bg-subtle p-3 text-left text-xs text-muted">
+          <HardDrive size={16} className="mt-0.5 shrink-0" aria-hidden="true" />
+          <p>Verileriniz yalnızca bu tarayıcıda saklanır; hesap gerekmez. Tarayıcı verisini temizlerseniz veya başka bir cihaz kullanırsanız görünmez. Düzenli yedek almak için Ayarlar’daki JSON dışa aktarmayı kullanın.</p>
+        </div>
+        <Link to="/ayarlar" className="inline-flex items-center gap-2 text-xs font-medium text-primary hover:underline"><Upload size={14} aria-hidden="true" /> Yedekten geri yükle</Link>
+      </div>
+    </Card>
+  );
+}
 
 export default function Overview() {
   const { data } = useStore();
@@ -30,6 +63,9 @@ export default function Overview() {
       recent: sortTransactions(data.transactions.filter((t) => monthOf(t.date) === month), 'date', 'desc').slice(0, 8),
     };
   }, [data, month]);
+
+  const isEmpty = data.transactions.length === 0 && data.goals.length === 0 && data.upcoming.length === 0 && data.budgets.length === 0;
+  if (isEmpty) return <Welcome />;
 
   const { cur, prev } = view;
   const rate = cur.savingsRate === null ? null : Math.round(cur.savingsRate * 100);
