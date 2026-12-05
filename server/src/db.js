@@ -16,6 +16,24 @@ export function openDb(file = ':memory:') {
       month TEXT PRIMARY KEY,
       amount REAL NOT NULL CHECK (amount >= 0)
     );
+    CREATE TABLE IF NOT EXISTS category_budgets (
+      category TEXT PRIMARY KEY,
+      amount REAL NOT NULL CHECK (amount > 0)
+    );
+    CREATE TABLE IF NOT EXISTS recurring (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      type TEXT NOT NULL CHECK (type IN ('income','expense')),
+      amount REAL NOT NULL CHECK (amount > 0),
+      category TEXT NOT NULL,
+      note TEXT NOT NULL DEFAULT '',
+      day INTEGER NOT NULL CHECK (day BETWEEN 1 AND 28),
+      start_month TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS recurring_log (
+      rule_id INTEGER NOT NULL,
+      month TEXT NOT NULL,
+      PRIMARY KEY (rule_id, month)
+    );
   `);
   return db;
 }

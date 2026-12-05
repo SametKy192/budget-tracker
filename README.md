@@ -9,18 +9,21 @@
 
 ## Features / Özellikler
 
-- Add and delete income and expenses / Gelir ve gider ekleme, silme
-- Monthly summary and balance / Aylık özet ve bakiye
-- Monthly budget with progress bar / Aylık bütçe ve ilerleme çubuğu
-- Expense breakdown chart by category / Kategoriye göre gider grafiği
-- CSV import and export / CSV içe ve dışa aktarma
-- TR / EN language, light / dark theme / Dil ve tema seçimi
+- Add, edit, delete (with undo) income and expenses / Gelir ve gider ekleme, düzenleme, silme (geri al ile)
+- Monthly balance, income, expenses and change vs last month / Aylık bakiye, gelir, gider ve geçen aya göre değişim
+- Monthly budget, over-budget alert and daily spendable amount / Aylık bütçe, aşım uyarısı ve günlük harcanabilir tutar
+- Category breakdown bars with per-category limits / Kategori çubukları ve kategori bazlı limitler
+- Last 6 months income / expense chart / Son 6 ay gelir-gider grafiği
+- Recurring monthly transactions / Tekrarlayan aylık işlemler
+- Search and filter, grouped by day with daily totals / Arama, filtre ve günlük toplamlı liste
+- CSV export, and import with duplicate detection / CSV dışa aktarma, tekrar tespitli içe aktarma
+- TR / EN, TRY / USD / EUR, light / dark theme, keyboard accessible / Dil, para birimi, tema, klavye erişimi
 
 ## Architecture / Mimari
 
 | Component | Tech |
 |-----------|------|
-| `client/` | React 18 + Vite, custom SVG chart, i18n |
+| `client/` | React 18 + Vite, Lucide icons, Inter font, custom SVG charts, i18n |
 | `server/` | Node.js + Express REST API |
 | Database | SQLite (built-in `node:sqlite`, no native build step) |
 | Packaging | Docker Compose (nginx serves the UI and proxies `/api`) |
@@ -72,9 +75,15 @@ cd server && npm test
 | POST | `/api/transactions` | Add `{type, amount, category, note, date}` |
 | DELETE | `/api/transactions/:id` | Delete one |
 | GET | `/api/summary?month=YYYY-MM` | Totals, budget, per-category expenses |
+| PUT | `/api/transactions/:id` | Update one |
+| GET | `/api/trend?to=YYYY-MM&months=6` | Monthly income / expense series |
 | PUT | `/api/budget` | Set `{month, amount}` |
+| GET / PUT | `/api/category-budgets` | Per-category monthly limits (`amount: 0` removes) |
+| GET / POST / DELETE | `/api/recurring` | Monthly recurring rules |
+| POST | `/api/recurring/apply` | Add the month's missing recurring transactions |
+| POST | `/api/import/preview` | Count new / duplicate / invalid rows in a CSV |
 | GET | `/api/export.csv` | Download all transactions |
-| POST | `/api/import` | Upload CSV (`Content-Type: text/csv`) |
+| POST | `/api/import?mode=skip` | Upload CSV (`text/csv`); `skip` ignores rows that already exist |
 
 CSV columns: `date,type,category,amount,note` (`type` is `income` or `expense`).
 
