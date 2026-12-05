@@ -124,7 +124,7 @@ export default function Settings() {
       <h3 className="mb-2 text-xs font-semibold text-muted">{title}</h3>
       <ul>
         {data.categories.filter((c) => c.type === type).map((c) => (
-          <li key={c.id} className="flex h-14 items-center gap-3 border-b border-line last:border-0">
+          <li key={c.id} className="flex h-12 items-center gap-3 border-b border-line last:border-0">
             <CategoryBadge category={c} />
             <span className="min-w-0 flex-1 truncate font-medium">{c.name}</span>
             <IconButton icon={Pencil} label={`${c.name} kategorisini düzenle`} onClick={() => setCatModal(c)} className="h-8 w-8" />
@@ -136,8 +136,8 @@ export default function Settings() {
   );
 
   return (
-    <div className="grid grid-cols-12 gap-4 md:gap-6">
-      <div className="col-span-12 flex flex-col gap-4 md:gap-6 lg:col-span-5">
+    <div className="grid grid-cols-12 gap-4">
+      <div className="col-span-12 flex flex-col gap-4 lg:col-span-5">
         <Card aria-labelledby="set-theme">
           <CardHeader id="set-theme" title="Görünüm" />
           <Segmented

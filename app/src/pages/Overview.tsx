@@ -41,7 +41,7 @@ export default function Overview() {
   const expense = pctChange(changePct(cur.expense, prev.expense), true);
 
   return (
-    <div className="grid grid-cols-12 gap-4 md:gap-6">
+    <div className="grid grid-cols-12 gap-4">
       <div className="col-span-12 sm:col-span-6 xl:col-span-3">
         <StatCard title="Bakiye" icon={Wallet} value={formatKurus(cur.balance)}>
           <ChangeLine {...balance} />

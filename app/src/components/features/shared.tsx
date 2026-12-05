@@ -37,7 +37,7 @@ export function CategoryLabel({ category }: { category: Category | undefined }) 
 }
 
 /** Long amounts (₺1.250.000,00) shrink instead of breaking the card. */
-const amountSize = (text: string): string => (text.length > 13 ? 'text-2xl' : text.length > 10 ? 'text-[28px]' : 'text-[32px]');
+const amountSize = (text: string): string => (text.length > 13 ? 'text-xl' : text.length > 10 ? 'text-2xl' : 'text-[28px]');
 
 export type Tone = 'good' | 'bad' | 'neutral';
 
@@ -55,7 +55,7 @@ export function ChangeLine({ text, direction, tone }: { text: string | null; dir
 
 export function StatCard({ title, icon: Icon, value, children }: { title: string; icon: LucideIcon; value: string; children: ReactNode }) {
   return (
-    <section className="card flex h-full flex-col gap-3">
+    <section className="card flex h-full flex-col gap-2">
       <div className="flex items-center justify-between gap-3">
         <h2 className="text-sm font-medium text-muted">{title}</h2>
         <span className="grid h-8 w-8 place-items-center rounded-ctl bg-subtle text-muted"><Icon size={16} aria-hidden="true" /></span>
@@ -105,7 +105,7 @@ export function BudgetRing({ ratio, status }: { ratio: number; status: 'ok' | 'n
   const color = status === 'over' ? 'var(--expense)' : status === 'near' ? 'var(--warn)' : 'var(--primary)';
   const pct = Math.round(ratio * 100);
   return (
-    <div className="relative mx-auto h-[144px] w-[144px]" role="img" aria-label={`Bütçenin yüzde ${pct} kadarı harcandı`}>
+    <div className="relative mx-auto h-[112px] w-[112px]" role="img" aria-label={`Bütçenin yüzde ${pct} kadarı harcandı`}>
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
         <circle cx="60" cy="60" r={r} fill="none" stroke="var(--subtle)" strokeWidth="12" />
         <circle
@@ -113,7 +113,7 @@ export function BudgetRing({ ratio, status }: { ratio: number; status: 'ok' | 'n
           strokeDasharray={`${c * Math.min(ratio, 1)} ${c}`} style={{ transition: 'stroke-dasharray 150ms' }}
         />
       </svg>
-      <span className="tnum absolute inset-0 grid place-items-center text-2xl font-bold" style={{ color: status === 'ok' ? undefined : color }}>%{pct}</span>
+      <span className="tnum absolute inset-0 grid place-items-center text-xl font-bold" style={{ color: status === 'ok' ? undefined : color }}>%{pct}</span>
     </div>
   );
 }

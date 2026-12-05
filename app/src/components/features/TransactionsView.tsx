@@ -33,7 +33,7 @@ function SortHead({ label, k, sort, align }: { label: string; k: SortKey; sort: 
   const active = sort.state.key === k;
   const Icon = !active ? ArrowUpDown : sort.state.dir === 'asc' ? ArrowUp : ArrowDown;
   return (
-    <th scope="col" aria-sort={active ? (sort.state.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={cx('px-3 py-3 font-medium', align === 'right' && 'text-right')}>
+    <th scope="col" aria-sort={active ? (sort.state.dir === 'asc' ? 'ascending' : 'descending') : 'none'} className={cx('px-3 py-2 font-medium', align === 'right' && 'text-right')}>
       <button type="button" onClick={() => sort.onSort(k)} className={cx('inline-flex items-center gap-1 rounded-ctl hover:text-ink', align === 'right' && 'flex-row-reverse')}>
         {label}
         <Icon size={14} aria-hidden="true" />
@@ -70,10 +70,10 @@ function Table({ txs, variant, selection, sort, onEdit, onDelete }: Props) {
               />
             </th>
           )}
-          {sort ? <SortHead label="Tarih" k="date" sort={sort} /> : <th scope="col" className="px-3 py-3 font-medium">Tarih</th>}
-          <th scope="col" className="px-3 py-3 font-medium">Kategori</th>
-          <th scope="col" className="px-3 py-3 font-medium">Açıklama</th>
-          {full && <th scope="col" className="hidden px-3 py-3 font-medium lg:table-cell">Ödeme Yöntemi</th>}
+          {sort ? <SortHead label="Tarih" k="date" sort={sort} /> : <th scope="col" className="px-3 py-2 font-medium">Tarih</th>}
+          <th scope="col" className="px-3 py-2 font-medium">Kategori</th>
+          <th scope="col" className="px-3 py-2 font-medium">Açıklama</th>
+          {full && <th scope="col" className="hidden px-3 py-2 font-medium lg:table-cell">Ödeme Yöntemi</th>}
           {sort ? <SortHead label="Tutar" k="amount" sort={sort} align="right" /> : <th scope="col" className="px-3 py-3 text-right font-medium">Tutar</th>}
           {full && <th scope="col" className="px-3 py-3 text-right font-medium"><span className="sr-only">İşlemler</span></th>}
         </tr>
@@ -82,7 +82,7 @@ function Table({ txs, variant, selection, sort, onEdit, onDelete }: Props) {
         {txs.map((t) => {
           const cat = cats.get(t.categoryId);
           return (
-            <tr key={t.id} className="h-14 border-b border-line last:border-0 hover:bg-subtle">
+            <tr key={t.id} className="h-12 border-b border-line last:border-0 hover:bg-subtle">
               {full && (
                 <td className="px-3">
                   <input

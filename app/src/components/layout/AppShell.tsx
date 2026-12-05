@@ -162,7 +162,7 @@ function PageHeader() {
   const { month, setMonth, openAddTransaction } = useUi();
   const item = NAV.find((n) => (n.to === '/' ? pathname === '/' : pathname.startsWith(n.to))) ?? NAV[0];
   return (
-    <header className="mb-6 flex flex-wrap items-start justify-between gap-4">
+    <header className="mb-4 flex flex-wrap items-start justify-between gap-4">
       <div className="min-w-0">
         <h1 className="text-2xl font-bold">{item.title}</h1>
         <p className="mt-1 text-muted">{item.description}</p>
@@ -178,7 +178,7 @@ function PageHeader() {
 
 function LoadingSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Yükleniyor" className="grid grid-cols-12 gap-4 md:gap-6">
+    <div aria-busy="true" aria-label="Yükleniyor" className="grid grid-cols-12 gap-4">
       {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="col-span-12 h-[132px] sm:col-span-6 xl:col-span-3" />)}
       <Skeleton className="col-span-12 h-[340px] lg:col-span-8" />
       <Skeleton className="col-span-12 h-[340px] lg:col-span-4" />
@@ -211,7 +211,7 @@ export function AppShell() {
     <>
       <Sidebar />
       <div className="md:pl-[72px] xl:pl-[248px]">
-        <main data-testid="content" className="mx-auto w-full max-w-[1280px] px-4 pb-[112px] pt-6 md:px-6 md:pb-12 lg:px-8">
+        <main data-testid="content" className="mx-auto w-full max-w-[1440px] px-4 pb-[112px] pt-4 md:px-6 md:pb-8 lg:px-8">
           <PageHeader />
           <Gate />
         </main>

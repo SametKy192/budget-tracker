@@ -44,7 +44,7 @@
 
 @layer components {
   .tnum { font-variant-numeric: tabular-nums; }
-  .card { @apply rounded-card border border-line bg-card p-4 shadow-card md:p-6; }
+  .card { @apply rounded-card border border-line bg-card p-4 shadow-card md:p-5; }
   .field-ctl { @apply h-10 w-full min-w-0 rounded-ctl border border-line bg-card px-3 text-ink transition-colors duration-150 hover:border-muted disabled:opacity-50; }
   .field-ctl[aria-invalid='true'] { border-color: var(--expense); }
 }

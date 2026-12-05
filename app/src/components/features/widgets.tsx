@@ -19,7 +19,7 @@ export function TrendCard({ data, title = 'Son 6 Ay' }: { data: TrendPoint[]; ti
   return (
     <Card className="h-full" aria-labelledby="trend-title">
       <CardHeader id="trend-title" title={title} />
-      <div role="img" aria-label={`${title} gelir ve gider grafiği`} className="h-[272px] min-w-0">
+      <div role="img" aria-label={`${title} gelir ve gider grafiği`} className="h-[216px] min-w-0">
         <ResponsiveContainer width="100%" height="100%">
           <BarChart data={rows} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barGap={4}>
             <CartesianGrid vertical={false} stroke="var(--border)" />
@@ -49,7 +49,7 @@ export function BudgetCard({ overview, daily, isCurrent }: { overview: BudgetOve
           action={<Link to="/butceler" className="inline-flex h-10 items-center rounded-ctl border border-line px-4 text-sm font-medium hover:bg-subtle">Bütçe belirle</Link>}
         />
       ) : (
-        <div className="flex flex-col gap-4">
+        <div className="flex flex-col gap-3">
           <BudgetRing ratio={overview.ratio} status={overview.status} />
           {over && (
             <p role="alert" className="flex items-center justify-center gap-2 font-semibold text-expense">
@@ -90,18 +90,18 @@ export function CategoryBreakdownCard({ shares }: { shares: CategoryShare[] }) {
       {items.length === 0 ? (
         <EmptyState icon={PiggyBank} title="Henüz gider yok" text="Bu ay gider eklediğinizde dağılım burada görünür." />
       ) : (
-        <div className="flex flex-col gap-4">
-          <div role="img" aria-label="Giderlerin kategoriye göre dağılımı" className="h-[148px]">
+        <div className="flex flex-col gap-3">
+          <div role="img" aria-label="Giderlerin kategoriye göre dağılımı" className="h-[124px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
-                <Pie data={items} dataKey="total" nameKey="name" innerRadius={44} outerRadius={68} startAngle={90} endAngle={-270} stroke="var(--card)" strokeWidth={2} isAnimationActive={false}>
+                <Pie data={items} dataKey="total" nameKey="name" innerRadius={36} outerRadius={56} startAngle={90} endAngle={-270} stroke="var(--card)" strokeWidth={2} isAnimationActive={false}>
                   {items.map((i) => <Cell key={i.key} fill={i.color} />)}
                 </Pie>
                 <Tooltip content={<ChartTooltip />} />
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <ul className="flex flex-col gap-3">
+          <ul className="flex flex-col gap-2">
             {items.map((i) => (
               <li key={i.key} className="flex flex-col gap-1">
                 <div className="flex items-center justify-between gap-3">
@@ -131,7 +131,7 @@ function UpcomingRow({ u }: { u: UpcomingPayment }) {
   const { notify } = useUi();
   const overdue = !u.paid && u.dueDate < todayStr();
   return (
-    <li className="flex min-h-16 items-center gap-3 border-b border-line py-2 last:border-0">
+    <li className="flex min-h-14 items-center gap-3 border-b border-line py-2 last:border-0">
       <span className={cx('grid h-8 w-8 shrink-0 place-items-center rounded-ctl', u.paid ? 'bg-income/10 text-income' : 'bg-subtle text-muted')}>
         {u.paid ? <CircleCheck size={16} aria-hidden="true" /> : <CalendarClock size={16} aria-hidden="true" />}
       </span>
@@ -213,7 +213,7 @@ export function GoalsPreviewCard() {
       {data.goals.length === 0 ? (
         <EmptyState icon={Target} title="Henüz hedef yok" text="Birikim hedefi ekleyerek ilerlemenizi takip edin." action={<Link to="/hedefler" className="inline-flex h-10 items-center rounded-ctl border border-line px-4 text-sm font-medium hover:bg-subtle">Hedef ekle</Link>} />
       ) : (
-        <ul className="flex flex-col gap-4">
+        <ul className="flex flex-col gap-3">
           {data.goals.slice(0, 3).map((g) => <li key={g.id}><GoalProgress goal={g} /></li>)}
         </ul>
       )}
