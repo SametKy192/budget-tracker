@@ -1,11 +1,15 @@
 import { useRef, useState } from 'react';
 import { X, Trash2, Repeat } from 'lucide-react';
 import { CATEGORIES, iconNameFor } from './i18n.js';
-import { CATEGORY_ICONS, parseAmount, useDialog } from './ui.js';
+import { CATEGORY_ICONS, colorFor, parseAmount, useDialog } from './ui.js';
 
-export function CategoryIcon({ name, size = 18 }) {
+export function CategoryIcon({ name, small = false }) {
   const Icon = CATEGORY_ICONS[iconNameFor(name)];
-  return <Icon size={size} strokeWidth={1.75} aria-hidden="true" />;
+  return (
+    <span className={`badge ${small ? 'sm' : ''}`} style={{ '--c': colorFor(name) }}>
+      <Icon size={small ? 15 : 18} strokeWidth={2} aria-hidden="true" />
+    </span>
+  );
 }
 
 // Side drawer on desktop, bottom sheet on mobile. Used for adding and editing.
@@ -114,7 +118,7 @@ export default function TxPanel({ t, lang, currencySymbol, initial, onSave, onDe
                     aria-pressed={form.category === label}
                     onClick={() => set({ category: label })}
                   >
-                    <Icon size={16} strokeWidth={1.75} aria-hidden="true" />
+                    <Icon size={16} strokeWidth={2} aria-hidden="true" style={{ color: colorFor(label) }} />
                     {label}
                   </button>
                 );

@@ -206,12 +206,8 @@ export default function App() {
 
         {summary ? (
           <>
-            <Summary t={t} money={money} summary={summary} prev={data.prev} month={month} onSetBudget={setBudget} />
+            <Summary t={t} money={money} summary={summary} prev={data.prev} trend={data.trend} month={month} onSetBudget={setBudget} />
             <div className="cols">
-              <div className="col">
-                <CategoryBars t={t} money={money} byCategory={summary.byCategory} total={summary.expense} limits={data.limits} onSetLimit={setLimit} />
-                <TrendChart t={t} locale={locale} money={money} data={data.trend} current={month} />
-              </div>
               <div className="col">
                 <TxList
                   t={t} lang={lang} locale={locale} money={money} today={today}
@@ -220,6 +216,10 @@ export default function App() {
                   onEdit={(x) => setPanel(x)} onDelete={deleteTx}
                   onAdd={() => setPanel({})} onSample={loadSample}
                 />
+              </div>
+              <div className="col">
+                <CategoryBars t={t} money={money} byCategory={summary.byCategory} total={summary.expense} limits={data.limits} onSetLimit={setLimit} />
+                <TrendChart t={t} locale={locale} money={money} data={data.trend} current={month} />
               </div>
             </div>
           </>
