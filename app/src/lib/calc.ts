@@ -1,0 +1,129 @@
+import type { Budget, Category, Transaction } from '../data/types.ts';
+import { addDays, daysInMonth, lastNMonths, monthOf, parseDate, todayStr } from './date.ts';
+
+export interface MonthSummary {
+  income: number;
+  expense: number;
+  balance: number;
+  /** balance / income, or null when there is no income. */
+  savingsRate: number | null;
+}
+
+export function summarize(txs: Transaction[], month: string): MonthSummary {
+  let income = 0;
+  let expense = 0;
+  for (const t of txs) {
+    if (monthOf(t.date) !== month) continue;
+    if (t.type === 'income') income += t.amountKurus;
+    else expense += t.amountKurus;
+  }
+  const balance = income - expense;
+  return { income, expense, balance, savingsRate: income > 0 ? balance / income : null };
+}
+
+/** Percentage change vs previous value. null when previous is 0. */
+export function changePct(current: number, previous: number): number | null {
+  if (previous <= 0) return null;
+  return Math.round(((current - previous) / previous) * 100);
+}
+
+export interface TrendPoint {
+  month: string;
+  income: number;
+  expense: number;
+  net: number;
+}
+
+export function trend(txs: Transaction[], endMonth: string, n: number): TrendPoint[] {
+  return lastNMonths(endMonth, n).map((month) => {
+    const s = summarize(txs, month);
+    return { month, income: s.income, expense: s.expense, net: s.balance };
+  });
+}
+
+export interface CategoryShare {
+  categoryId: string;
+  total: number;
+  /** Share of total expense, 0-100, integer. */
+  pct: number;
+}
+
+export function expenseByCategory(txs: Transaction[], month: string): CategoryShare[] {
+  const sums = new Map<string, number>();
+  let total = 0;
+  for (const t of txs) {
+    if (t.type !== 'expense' || monthOf(t.date) !== month) continue;
+    sums.set(t.categoryId, (sums.get(t.categoryId) ?? 0) + t.amountKurus);
+    total += t.amountKurus;
+  }
+  return [...sums.entries()]
+    .map(([categoryId, sum]) => ({ categoryId, total: sum, pct: total > 0 ? Math.round((sum / total) * 100) : 0 }))
+    .sort((a, b) => b.total - a.total);
+}
+
+export type BudgetStatus = 'ok' | 'near' | 'over';
+
+export const budgetStatus = (spent: number, limit: number): BudgetStatus =>
+  spent > limit ? 'over' : limit > 0 && spent / limit >= 0.8 ? 'near' : 'ok';
+
+export const STATUS_LABEL: Record<BudgetStatus, string> = { ok: 'Yolunda', near: 'Sınıra yakın', over: 'Aşıldı' };
+
+export interface BudgetOverview {
+  limit: number;
+  spent: number;
+  remaining: number;
+  /** spent / limit, 0 when there is no limit. */
+  ratio: number;
+  status: BudgetStatus;
+}
+
+/** Total budget: sum of category limits for the month, or the default when none are set. */
+export function budgetOverview(budgets: Budget[], month: string, spent: number, defaultLimit: number): BudgetOverview {
+  const monthBudgets = budgets.filter((b) => b.month === month);
+  const limit = monthBudgets.length > 0 ? monthBudgets.reduce((s, b) => s + b.limitKurus, 0) : defaultLimit;
+  return {
+    limit,
+    spent,
+    remaining: limit - spent,
+    ratio: limit > 0 ? spent / limit : 0,
+    status: limit > 0 ? budgetStatus(spent, limit) : 'ok',
+  };
+}
+
+/**
+ * Daily spendable amount = remaining / days left including today.
+ * Only for the current month; never negative. Returns null otherwise.
+ */
+export function dailyLimit(remainingKurus: number, month: string, today = todayStr()): number | null {
+  if (monthOf(today) !== month) return null;
+  const daysLeft = daysInMonth(month) - Number(today.slice(8, 10)) + 1;
+  return Math.max(0, Math.floor(remainingKurus / daysLeft));
+}
+
+export function categoryName(categories: Category[], id: string): string {
+  return categories.find((c) => c.id === id)?.name ?? 'Silinmiş kategori';
+}
+
+export function sortTransactions(txs: Transaction[], key: 'date' | 'amount', dir: 'asc' | 'desc'): Transaction[] {
+  const sign = dir === 'asc' ? 1 : -1;
+  return txs
+    .map((t, i) => ({ t, i }))
+    .sort((a, b) => {
+      const primary = key === 'date' ? a.t.date.localeCompare(b.t.date) : a.t.amountKurus - b.t.amountKurus;
+      // Same day / amount: most recently added first, whichever direction.
+      return primary !== 0 ? primary * sign : b.i - a.i;
+    })
+    .map((x) => x.t);
+}
+
+/**
+ * Estimated completion date for a savings goal, based on the average monthly
+ * saving since it was created. null when nothing has been saved yet.
+ */
+export function estimateCompletion(goal: { targetKurus: number; savedKurus: number; createdAt: string }, today = todayStr()): string | null {
+  if (goal.savedKurus >= goal.targetKurus) return today;
+  const elapsedDays = Math.max(30, (parseDate(today).getTime() - parseDate(goal.createdAt).getTime()) / 86_400_000);
+  const perDay = goal.savedKurus / elapsedDays;
+  if (perDay <= 0) return null;
+  return addDays(today, Math.ceil((goal.targetKurus - goal.savedKurus) / perDay));
+}

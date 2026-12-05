@@ -1,0 +1,54 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #f6f7f9;
+  --card: #ffffff;
+  --subtle: #f3f4f6;
+  --border: #e5e7eb;
+  --text: #111827;
+  --muted: #6b7280;
+  --primary: #0f766e;
+  --primary-fg: #ffffff;
+  --income: #15803d;
+  --expense: #b91c1c;
+  --warn: #b45309;
+  color-scheme: light;
+}
+:root[data-theme='dark'] {
+  --bg: #0b0f14;
+  --card: #131922;
+  --subtle: #1a2230;
+  --border: #232c38;
+  --text: #e6eaf0;
+  --muted: #94a3b8;
+  --primary: #2dd4bf;
+  --primary-fg: #0b0f14;
+  --income: #4ade80;
+  --expense: #f87171;
+  --warn: #fbbf24;
+  color-scheme: dark;
+}
+
+@layer base {
+  html { scrollbar-gutter: stable; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-bg font-sans text-sm text-ink antialiased; margin: 0; }
+  h1, h2, h3, p { margin: 0; }
+  button { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+  :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+  input, select, textarea, button { font: inherit; color: inherit; }
+  ::placeholder { color: var(--muted); opacity: 0.85; }
+}
+
+@layer components {
+  .tnum { font-variant-numeric: tabular-nums; }
+  .card { @apply rounded-card border border-line bg-card p-4 shadow-card md:p-6; }
+  .field-ctl { @apply h-10 w-full min-w-0 rounded-ctl border border-line bg-card px-3 text-ink transition-colors duration-150 hover:border-muted disabled:opacity-50; }
+  .field-ctl[aria-invalid='true'] { border-color: var(--expense); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

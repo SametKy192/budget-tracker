@@ -1,92 +1,61 @@
-# 💰 Budget Tracker / Bütçe Takip
+# Bütçe Takip
 
 [![CI](https://github.com/SametKy192/budget-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/SametKy192/budget-tracker/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
-**EN** · A simple, private, self-hosted app to track income and expenses, set a monthly budget and see where your money goes. Works on phone and desktop, light and dark theme, English and Turkish.
+Kişisel gelir-gider ve bütçe yönetimi için Türkçe arayüzlü web uygulaması. Verileriniz yalnızca tarayıcınızda (`localStorage`) tutulur; hesap ve sunucu gerektirmez.
 
-**TR** · Gelir ve giderlerini takip etmen, aylık bütçe belirlemen ve paranın nereye gittiğini görmen için basit, özel ve kendi bilgisayarında çalışan bir uygulama. Telefon ve masaüstünde çalışır; açık/koyu tema, Türkçe ve İngilizce destekler.
+A Turkish-language personal finance web app. Your data stays in your browser; no account or server needed.
 
-## Features / Özellikler
+| Açık tema | Koyu tema |
+|-----------|-----------|
+| ![Genel Bakış, açık tema](docs/overview-light.png) | ![Genel Bakış, koyu tema](docs/overview-dark.png) |
 
-- Add, edit, delete (with undo) income and expenses / Gelir ve gider ekleme, düzenleme, silme (geri al ile)
-- Monthly balance, income, expenses and change vs last month / Aylık bakiye, gelir, gider ve geçen aya göre değişim
-- Monthly budget, over-budget alert and daily spendable amount / Aylık bütçe, aşım uyarısı ve günlük harcanabilir tutar
-- Category breakdown bars with per-category limits / Kategori çubukları ve kategori bazlı limitler
-- Last 6 months income / expense chart / Son 6 ay gelir-gider grafiği
-- Recurring monthly transactions / Tekrarlayan aylık işlemler
-- Search and filter, grouped by day with daily totals / Arama, filtre ve günlük toplamlı liste
-- CSV export, and import with duplicate detection / CSV dışa aktarma, tekrar tespitli içe aktarma
-- TR / EN, TRY / USD / EUR, light / dark theme, keyboard accessible / Dil, para birimi, tema, klavye erişimi
+## Özellikler
 
-## Architecture / Mimari
+- **Genel Bakış:** bakiye, gelir, gider ve tasarruf oranı (geçen aya göre değişimle), son 6 ay grafiği, bütçe halkası ve günlük harcanabilir tutar, kategori dağılımı, yaklaşan ödemeler, birikim hedefleri
+- **İşlemler:** arama, tür / kategori / ödeme yöntemi / tarih aralığı filtresi, sıralama, sayfalama, çoklu silme, CSV indirme, “Geri al”
+- **Bütçeler:** kategori bazlı limitler, durum etiketleri (Yolunda / Sınıra yakın / Aşıldı), geçen ayın bütçesini kopyalama
+- **Raporlar:** 3 / 6 / 12 aylık trend, net birikim çizgisi, kategori karşılaştırması, öne çıkanlar
+- **Hedefler:** birikim hedefleri, para ekleme, tahmini tamamlanma tarihi
+- **Ayarlar:** açık / koyu tema, varsayılan bütçe, kategori yönetimi, JSON yedek alma ve geri yükleme, demo veri
+- Tekrarlayan işlemler, klavyeyle tam kullanım, görünür odak halkası, WCAG AA kontrast, mobilde alt menü ve alttan açılan panel
 
-| Component | Tech |
-|-----------|------|
-| `client/` | React 18 + Vite, Lucide icons, Inter font, custom SVG charts, i18n |
-| `server/` | Node.js + Express REST API |
-| Database | SQLite (built-in `node:sqlite`, no native build step) |
-| Packaging | Docker Compose (nginx serves the UI and proxies `/api`) |
-| CI | GitHub Actions: server tests, client build, Docker build |
+## Teknoloji
 
-## Quick start / Hızlı başlangıç
+React 18 · TypeScript · Vite · Tailwind CSS · Recharts · React Router · lucide-react
 
-### With Docker
+Veri katmanı `app/src/data/repository.ts` arayüzünün arkasındadır. `localStorage` yerine bir REST API kullanmak için yalnızca bu arayüzü uygulayan yeni bir sınıf yazmak yeterlidir. Tutarlar kuruş cinsinden tam sayı olarak saklanır.
 
-```bash
-docker compose up --build
-```
+## Çalıştırma
 
-Open <http://localhost:8080>. Data is kept in the `budget-data` volume.
+Node.js 22 veya üzeri gerekir.
 
-### Without Docker (Node.js 22.5+), one command
-
-| System | Command |
-|--------|---------|
-| Windows | double-click `start.bat` (or run it in a terminal) |
+| Sistem | Komut |
+|--------|-------|
+| Windows | `start.bat` dosyasına çift tıklayın |
 | macOS / Linux | `./start.sh` |
 
-The script installs dependencies on first run, starts the API and the UI, and opens <http://localhost:5173>.
-
-<details>
-<summary>Manual start / Elle başlatma</summary>
+Betik ilk çalıştırmada bağımlılıkları kurar ve <http://localhost:5173> adresini açar. Elle:
 
 ```bash
-# terminal 1
-cd server && npm install && npm run dev
-
-# terminal 2
-cd client && npm install && npm run dev
+cd app
+npm install
+npm run dev        # geliştirme sunucusu
+npm run typecheck  # tip denetimi
+npm test           # hesaplama birim testleri
+npm run build      # üretim derlemesi (app/dist)
 ```
 
-</details>
+İlk açılışta uygulama boş görünmesin diye demo veri yüklenir. Ayarlar sayfasından silinebilir veya yeniden yüklenebilir.
 
-### Tests
+## Klasörler
 
-```bash
-cd server && npm test
-```
+| Klasör | İçerik |
+|--------|--------|
+| `app/` | Güncel uygulama |
+| `client/`, `server/` | Önceki sürüm (React + Express + SQLite). Güncel uygulama bunlara bağlı değildir |
 
-## API
-
-| Method | Path | Description |
-|--------|------|-------------|
-| GET | `/api/transactions?month=YYYY-MM` | List a month's transactions |
-| POST | `/api/transactions` | Add `{type, amount, category, note, date}` |
-| DELETE | `/api/transactions/:id` | Delete one |
-| GET | `/api/summary?month=YYYY-MM` | Totals, budget, per-category expenses |
-| PUT | `/api/transactions/:id` | Update one |
-| GET | `/api/trend?to=YYYY-MM&months=6` | Monthly income / expense series |
-| PUT | `/api/budget` | Set `{month, amount}` |
-| GET / PUT | `/api/category-budgets` | Per-category monthly limits (`amount: 0` removes) |
-| GET / POST / DELETE | `/api/recurring` | Monthly recurring rules |
-| POST | `/api/recurring/apply` | Add the month's missing recurring transactions |
-| POST | `/api/import/preview` | Count new / duplicate / invalid rows in a CSV |
-| GET | `/api/export.csv` | Download all transactions |
-| POST | `/api/import?mode=skip` | Upload CSV (`text/csv`); `skip` ignores rows that already exist |
-
-CSV columns: `date,type,category,amount,note` (`type` is `income` or `expense`).
-
-## License
+## Lisans
 
 MIT
