@@ -1,0 +1,156 @@
+import { useMemo, useState } from 'react';
+import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
+import { useStore } from '../state/store.tsx';
+import { useUi } from '../state/ui.tsx';
+import { trend } from '../lib/calc.ts';
+import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
+import { formatCompactKurus, formatKurus } from '../lib/money.ts';
+import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
+import { CategoryLabel, ChartTooltip, useCategoryMap } from '../components/features/shared.tsx';
+
+type Period = 3 | 6 | 12;
+const AXIS_TICK = { fill: 'var(--muted)', fontSize: 12 };
+
+function Highlight({ icon: Icon, title, value, sub }: { icon: typeof Tag; title: string; value: string; sub: string }) {
+  return (
+    <Card className="flex h-full flex-col gap-3">
+      <div className="flex items-center justify-between gap-3">
+        <h3 className="text-sm font-medium text-muted">{title}</h3>
+        <span className="grid h-8 w-8 place-items-center rounded-ctl bg-subtle text-muted"><Icon size={16} aria-hidden="true" /></span>
+      </div>
+      <p className="tnum text-2xl font-bold leading-tight">{value}</p>
+      <p className="truncate text-xs text-muted">{sub}</p>
+    </Card>
+  );
+}
+
+export default function Reports() {
+  const { data } = useStore();
+  const { month } = useUi();
+  const cats = useCategoryMap();
+  const [period, setPeriod] = useState<Period>(6);
+  const today = todayStr();
+
+  const view = useMemo(() => {
+    const months = lastNMonths(month, period);
+    const prevMonths = lastNMonths(shiftMonth(month, -period), period);
+    const inPeriod = new Set(months);
+    const inPrev = new Set(prevMonths);
+    const expenses = data.transactions.filter((t) => t.type === 'expense');
+
+    const sum = (set: Set<string>) => {
+      const m = new Map<string, number>();
+      for (const t of expenses) if (set.has(monthOf(t.date))) m.set(t.categoryId, (m.get(t.categoryId) ?? 0) + t.amountKurus);
+      return m;
+    };
+    const cur = sum(inPeriod);
+    const prev = sum(inPrev);
+    const total = [...cur.values()].reduce((a, b) => a + b, 0);
+    const rows = [...cur.entries()]
+      .map(([id, amount]) => ({ id, amount, before: prev.get(id) ?? 0, pct: total > 0 ? Math.round((amount / total) * 100) : 0 }))
+      .sort((a, b) => b.amount - a.amount);
+
+    const periodExpenses = expenses.filter((t) => inPeriod.has(monthOf(t.date)));
+    const biggest = periodExpenses.reduce<(typeof periodExpenses)[number] | null>((m, t) => (m === null || t.amountKurus > m.amountKurus ? t : m), null);
+
+    // Days elapsed in the period: up to today when the period includes the current month.
+    const start = `${months[0]}-01`;
+    const endMonth = months[months.length - 1];
+    const end = monthOf(today) === endMonth ? today : `${endMonth}-${String(daysInMonth(endMonth)).padStart(2, '0')}`;
+    const days = Math.max(1, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000) + 1);
+
+    return { series: trend(data.transactions, month, period), rows, total, top: rows[0], biggest, avgDaily: Math.round(total / days) };
+  }, [data.transactions, month, period, today]);
+
+  const chart = view.series.map((s) => ({ label: monthShort(s.month), Gelir: s.income, Gider: s.expense, 'Net birikim': s.net }));
+  const empty = view.total === 0 && view.series.every((s) => s.income === 0);
+
+  return (
+    <div className="flex flex-col gap-4 md:gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-muted">{`${monthShort(view.series[0].month)} – ${monthShort(month)} dönemi`}</p>
+        <Segmented
+          label="Dönem"
+          value={String(period) as '3' | '6' | '12'}
+          onChange={(v) => setPeriod(Number(v) as Period)}
+          options={[{ value: '3', label: '3 Ay' }, { value: '6', label: '6 Ay' }, { value: '12', label: '12 Ay' }]}
+        />
+      </div>
+
+      {empty ? (
+        <Card><EmptyState icon={Receipt} title="Bu dönemde veri yok" text="Seçtiğiniz dönemde işlem bulunmuyor. Farklı bir ay veya dönem seçin." /></Card>
+      ) : (
+        <>
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 md:gap-6">
+            <Highlight
+              icon={Tag}
+              title="En Çok Harcanan Kategori"
+              value={view.top ? cats.get(view.top.id)?.name ?? 'Silinmiş kategori' : '—'}
+              sub={view.top ? `${formatKurus(view.top.amount)} · toplam giderin %${view.top.pct}` : 'Gider yok'}
+            />
+            <Highlight
+              icon={Flame}
+              title="En Yüksek Tek Harcama"
+              value={view.biggest ? formatKurus(view.biggest.amountKurus) : '—'}
+              sub={view.biggest ? `${cats.get(view.biggest.categoryId)?.name ?? ''} · ${longDate(view.biggest.date)}` : 'Gider yok'}
+            />
+            <Highlight icon={CalendarDays} title="Günlük Ortalama Gider" value={formatKurus(view.avgDaily)} sub={`${period} aylık dönem toplamı ${formatKurus(view.total)}`} />
+          </div>
+
+          <Card aria-labelledby="rp-trend">
+            <CardHeader id="rp-trend" title="Gelir, Gider ve Net Birikim" />
+            <div role="img" aria-label="Gelir, gider ve net birikim trend grafiği" className="h-[320px] min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <ComposedChart data={chart} margin={{ top: 4, right: 8, left: 0, bottom: 0 }} barGap={4}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} />
+                  <YAxis tickFormatter={formatCompactKurus} tickLine={false} axisLine={false} width={64} tick={AXIS_TICK} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: 'var(--subtle)' }} />
+                  <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, color: 'var(--muted)', paddingTop: 8 }} />
+                  <Bar dataKey="Gelir" fill="var(--income)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+                  <Bar dataKey="Gider" fill="var(--expense)" radius={[4, 4, 0, 0]} maxBarSize={24} isAnimationActive={false} />
+                  <Line dataKey="Net birikim" stroke="var(--primary)" strokeWidth={2} dot={{ r: 3, fill: 'var(--primary)' }} isAnimationActive={false} />
+                </ComposedChart>
+              </ResponsiveContainer>
+            </div>
+          </Card>
+
+          <Card aria-labelledby="rp-cat">
+            <CardHeader id="rp-cat" title="Kategori Karşılaştırma" />
+            <div>
+              <table className="w-full table-fixed text-sm">
+                <colgroup><col /><col className="w-[120px] sm:w-[140px]" /><col className="hidden w-[140px] sm:table-column" /><col className="w-[72px] sm:w-[96px]" /><col className="hidden w-[72px] md:table-column" /></colgroup>
+                <thead>
+                  <tr className="border-b border-line text-left text-xs text-muted">
+                    <th scope="col" className="px-3 py-3 font-medium">Kategori</th>
+                    <th scope="col" className="px-3 py-3 text-right font-medium">Bu dönem</th>
+                    <th scope="col" className="hidden px-3 py-3 text-right font-medium sm:table-cell">Önceki dönem</th>
+                    <th scope="col" className="px-3 py-3 text-right font-medium">Değişim</th>
+                    <th scope="col" className="hidden px-3 py-3 text-right font-medium md:table-cell">Pay</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {view.rows.map((r) => {
+                    const change = r.before > 0 ? Math.round(((r.amount - r.before) / r.before) * 100) : null;
+                    return (
+                      <tr key={r.id} className="h-14 border-b border-line last:border-0 hover:bg-subtle">
+                        <td className="px-3"><CategoryLabel category={cats.get(r.id)} /></td>
+                        <td className="tnum px-3 text-right font-medium">{formatKurus(r.amount)}</td>
+                        <td className="tnum hidden px-3 text-right text-muted sm:table-cell">{r.before > 0 ? formatKurus(r.before) : '—'}</td>
+                        <td className={cx('tnum px-3 text-right font-medium', change === null ? 'text-muted' : change > 0 ? 'text-expense' : change < 0 ? 'text-income' : 'text-muted')}>
+                          {change === null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}%${Math.abs(change)}`}
+                        </td>
+                        <td className="tnum hidden px-3 text-right text-muted md:table-cell">%{r.pct}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </Card>
+        </>
+      )}
+    </div>
+  );
+}
