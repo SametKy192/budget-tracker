@@ -36,7 +36,17 @@ docker compose up --build
 
 Open <http://localhost:8080>. Data is kept in the `budget-data` volume.
 
-### Without Docker (Node.js 22.5+)
+### Without Docker (Node.js 22.5+), one command
+
+| System | Command |
+|--------|---------|
+| Windows | double-click `start.bat` (or run it in a terminal) |
+| macOS / Linux | `./start.sh` |
+
+The script installs dependencies on first run, starts the API and the UI, and opens <http://localhost:5173>.
+
+<details>
+<summary>Manual start / Elle başlatma</summary>
 
 ```bash
 # terminal 1
@@ -46,7 +56,7 @@ cd server && npm install && npm run dev
 cd client && npm install && npm run dev
 ```
 
-Open <http://localhost:5173>.
+</details>
 
 ### Tests
 
