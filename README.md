@@ -49,13 +49,6 @@ npm run build      # üretim derlemesi (app/dist)
 
 İlk açılışta uygulama boş görünmesin diye demo veri yüklenir. Ayarlar sayfasından silinebilir veya yeniden yüklenebilir.
 
-## Klasörler
-
-| Klasör | İçerik |
-|--------|--------|
-| `app/` | Güncel uygulama |
-| `client/`, `server/` | Önceki sürüm (React + Express + SQLite). Güncel uygulama bunlara bağlı değildir |
-
 ## Lisans
 
 MIT
