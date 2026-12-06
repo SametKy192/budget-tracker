@@ -1,17 +1,17 @@
-import { StrictMode } from 'react';
+import { lazy, StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { HashRouter, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/inter';
 import './index.css';
 import { StoreProvider } from './state/store.tsx';
 import { UiProvider } from './state/ui.tsx';
 import { AppShell } from './components/layout/AppShell.tsx';
-import Overview from './pages/Overview.tsx';
-import Transactions from './pages/Transactions.tsx';
-import Budgets from './pages/Budgets.tsx';
-import Reports from './pages/Reports.tsx';
-import Goals from './pages/Goals.tsx';
-import Settings from './pages/Settings.tsx';
+const Overview = lazy(() => import('./pages/Overview.tsx'));
+const Transactions = lazy(() => import('./pages/Transactions.tsx'));
+const Budgets = lazy(() => import('./pages/Budgets.tsx'));
+const Reports = lazy(() => import('./pages/Reports.tsx'));
+const Goals = lazy(() => import('./pages/Goals.tsx'));
+const Settings = lazy(() => import('./pages/Settings.tsx'));
 
 const root = document.getElementById('root');
 if (!root) throw new Error('#root not found');
@@ -20,7 +20,8 @@ createRoot(root).render(
   <StrictMode>
     <StoreProvider>
       <UiProvider>
-        <BrowserRouter>
+        <HashRouter>
+          <Suspense fallback={null}>
           <Routes>
             <Route element={<AppShell />}>
               <Route index element={<Overview />} />
@@ -32,7 +33,8 @@ createRoot(root).render(
               <Route path="*" element={<Overview />} />
             </Route>
           </Routes>
-        </BrowserRouter>
+          </Suspense>
+        </HashRouter>
       </UiProvider>
     </StoreProvider>
   </StrictMode>
