@@ -6,6 +6,8 @@ import { useUi } from '../state/ui.tsx';
 import { budgetOverview, changePct, dailyLimit, expenseByCategory, sortTransactions, summarize, trend } from '../lib/calc.ts';
 import { currentMonth, monthOf, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
+import { buildInsights } from '../lib/insights.ts';
+import { InsightsCard } from '../components/features/InsightsCard.tsx';
 import { Button, Card, CardHeader, EmptyState } from '../components/ui/primitives.tsx';
 import { ChangeLine, StatCard, pctChange } from '../components/features/shared.tsx';
 import { TransactionsView } from '../components/features/TransactionsView.tsx';
@@ -60,6 +62,7 @@ export default function Overview() {
       daily: dailyLimit(budget.remaining, month),
       trend: trend(data.transactions, month, 6),
       shares: expenseByCategory(data.transactions, month),
+      insights: buildInsights(data, month, today),
       recent: sortTransactions(data.transactions.filter((t) => monthOf(t.date) === month), 'date', 'desc').slice(0, 8),
     };
   }, [data, month]);
@@ -102,6 +105,8 @@ export default function Overview() {
           />
         </StatCard>
       </div>
+
+      {view.insights.length > 0 && <div className="col-span-12"><InsightsCard insights={view.insights} /></div>}
 
       <div className="col-span-12 min-w-0 lg:col-span-8"><TrendCard data={view.trend} /></div>
       <div className="col-span-12 min-w-0 lg:col-span-4">

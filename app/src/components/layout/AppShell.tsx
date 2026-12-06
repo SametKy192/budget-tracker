@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  ArrowLeftRight, ChartColumn, ChevronLeft, ChevronRight, Ellipsis, LayoutDashboard, Moon, PiggyBank, Plus, Settings, Sun, Target, TriangleAlert,
+  ArrowLeftRight, ChartColumn, Landmark, ChevronLeft, ChevronRight, Ellipsis, LayoutDashboard, Moon, PiggyBank, Plus, Settings, Sun, Target, TriangleAlert,
   Wallet, type LucideIcon,
 } from 'lucide-react';
 import { useStore } from '../../state/store.tsx';
@@ -24,6 +24,7 @@ const NAV: NavItem[] = [
   { to: '/', label: 'Genel Bakış', icon: LayoutDashboard, title: 'Genel Bakış', description: 'Bu ayki gelir, gider ve bütçe durumunuz tek bakışta.' },
   { to: '/islemler', label: 'İşlemler', icon: ArrowLeftRight, title: 'İşlemler', description: 'Tüm gelir ve giderlerinizi arayın, filtreleyin ve düzenleyin.' },
   { to: '/butceler', label: 'Bütçeler', icon: PiggyBank, title: 'Bütçeler', description: 'Kategori bazında aylık harcama limitlerinizi yönetin.' },
+  { to: '/hesaplar', label: 'Hesaplar', icon: Landmark, title: 'Hesaplar', description: 'Hesaplarınızın bakiyesini, transferleri ve döviz kurlarını yönetin.' },
   { to: '/raporlar', label: 'Raporlar', icon: ChartColumn, title: 'Raporlar', description: 'Gelir, gider ve birikim trendlerinizi dönem dönem inceleyin.' },
   { to: '/hedefler', label: 'Hedefler', icon: Target, title: 'Hedefler', description: 'Birikim hedeflerinizin ilerlemesini takip edin.' },
   { to: '/ayarlar', label: 'Ayarlar', icon: Settings, title: 'Ayarlar', description: 'Görünüm, kategoriler ve verilerinizi yönetin.' },

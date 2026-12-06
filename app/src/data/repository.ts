@@ -1,4 +1,5 @@
-import type { AppData, Budget, Category, Goal, PaymentMethod, Transaction, TxType, UpcomingPayment } from './types.ts';
+import { DEFAULT_ACCOUNT, DEFAULT_RATES } from './accounts.ts';
+import { CURRENCIES, type Account, type AccountType, type AppData, type Budget, type Category, type Currency, type Goal, type PaymentMethod, type Transaction, type Transfer, type TxType, type UpcomingPayment } from './types.ts';
 
 /**
  * The only thing the rest of the app knows about storage.
@@ -16,6 +17,7 @@ const KEY = 'butce-takip:v1';
 const MAX_ITEMS = 100_000;
 const MAX_KURUS = 1e13;
 const PAYMENTS: PaymentMethod[] = ['cash', 'card', 'bank', 'other'];
+const ACCOUNT_TYPES: AccountType[] = ['cash', 'bank', 'card', 'savings'];
 
 type Rec = Record<string, unknown>;
 const isRec = (v: unknown): v is Rec => typeof v === 'object' && v !== null && !Array.isArray(v);
@@ -34,6 +36,14 @@ const id = (o: Rec, k = 'id'): string => {
 const kurus = (o: Rec, k: string): number => {
   const v = o[k];
   return typeof v === 'number' && Number.isSafeInteger(v) && v >= 0 && v <= MAX_KURUS ? v : fail(k);
+};
+const signedKurus = (o: Rec, k: string): number => {
+  const v = o[k];
+  return typeof v === 'number' && Number.isSafeInteger(v) && Math.abs(v) <= MAX_KURUS ? v : fail(k);
+};
+const currency = (o: Rec, k: string): Currency => {
+  const v = o[k];
+  return CURRENCIES.includes(v as Currency) ? (v as Currency) : fail(k);
 };
 const date = (o: Rec, k: string): string => {
   const v = str(o, k, 10);
@@ -66,19 +76,53 @@ function validate(root: unknown): AppData {
   if (skipped !== undefined && (!Array.isArray(skipped) || skipped.length > MAX_ITEMS || skipped.some((s) => typeof s !== 'string' || s.length > 120)))
     fail('skippedRecurring');
 
+  // Backups from before accounts existed: everything goes to one default account.
+  const accounts: Account[] =
+    root.accounts === undefined
+      ? [{ ...DEFAULT_ACCOUNT }]
+      : list(root.accounts, 'accounts', (a): Account => {
+          const type = a.type;
+          return {
+            id: id(a), name: str(a, 'name', 100), currency: currency(a, 'currency'), openingMinor: signedKurus(a, 'openingMinor'),
+            type: ACCOUNT_TYPES.includes(type as AccountType) ? (type as AccountType) : fail('type'),
+          };
+        });
+  if (accounts.length === 0) fail('accounts');
+  const accountIds = new Set(accounts.map((a) => a.id));
+  if (accountIds.size !== accounts.length) fail('accounts');
+  const fallbackAccount = accounts[0].id;
+
+  const rates = settings.rates === undefined ? { ...DEFAULT_RATES } : isRec(settings.rates) ? settings.rates : fail('rates');
+  const rate = (k: 'USD' | 'EUR'): number => {
+    const v = rates[k];
+    return typeof v === 'number' && Number.isFinite(v) && v > 0 && v < 1e6 ? v : fail(`rates.${k}`);
+  };
+
   return {
+    accounts,
+    transfers: root.transfers === undefined ? [] : list(root.transfers, 'transfers', (t): Transfer => {
+      const fromId = str(t, 'fromId', 100);
+      const toId = str(t, 'toId', 100);
+      if (!accountIds.has(fromId) || !accountIds.has(toId) || fromId === toId) fail('transfers');
+      const fromMinor = kurus(t, 'fromMinor');
+      const toMinor = kurus(t, 'toMinor');
+      if (fromMinor === 0 || toMinor === 0) fail('transfers');
+      return { id: id(t), date: date(t, 'date'), fromId, toId, fromMinor, toMinor, note: str(t, 'note', 200) };
+    }),
     transactions: list(root.transactions, 'transactions', (t): Transaction => {
       const payment = t.paymentMethod;
       const tx: Transaction = {
         id: id(t),
         type: txType(t, 'type'),
         amountKurus: kurus(t, 'amountKurus'),
+        accountId: t.accountId === undefined ? fallbackAccount : accountIds.has(str(t, 'accountId', 100)) ? (t.accountId as string) : fallbackAccount,
         categoryId: str(t, 'categoryId', 100),
         date: date(t, 'date'),
         paymentMethod: PAYMENTS.includes(payment as PaymentMethod) ? (payment as PaymentMethod) : fail('paymentMethod'),
         note: str(t, 'note', 1000),
         recurring: bool(t, 'recurring'),
       };
+      if (t.foreignMinor !== undefined) tx.foreignMinor = kurus(t, 'foreignMinor');
       if (t.recurringOf !== undefined) tx.recurringOf = str(t, 'recurringOf', 100);
       return tx;
     }),
@@ -100,6 +144,7 @@ function validate(root: unknown): AppData {
     settings: {
       theme: theme === 'light' || theme === 'dark' ? theme : fail('theme'),
       defaultBudgetKurus: kurus(settings, 'defaultBudgetKurus'),
+      rates: { USD: rate('USD'), EUR: rate('EUR') },
       ...(skipped !== undefined ? { skippedRecurring: skipped as string[] } : {}),
     },
   };

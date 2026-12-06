@@ -10,6 +10,7 @@ const Overview = lazy(() => import('./pages/Overview.tsx'));
 const Transactions = lazy(() => import('./pages/Transactions.tsx'));
 const Budgets = lazy(() => import('./pages/Budgets.tsx'));
 const Reports = lazy(() => import('./pages/Reports.tsx'));
+const Accounts = lazy(() => import('./pages/Accounts.tsx'));
 const Goals = lazy(() => import('./pages/Goals.tsx'));
 const Settings = lazy(() => import('./pages/Settings.tsx'));
 
@@ -27,6 +28,7 @@ createRoot(root).render(
               <Route index element={<Overview />} />
               <Route path="islemler" element={<Transactions />} />
               <Route path="butceler" element={<Budgets />} />
+              <Route path="hesaplar" element={<Accounts />} />
               <Route path="raporlar" element={<Reports />} />
               <Route path="hedefler" element={<Goals />} />
               <Route path="ayarlar" element={<Settings />} />

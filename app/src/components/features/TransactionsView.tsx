@@ -1,6 +1,7 @@
 import { ArrowDown, ArrowUp, ArrowUpDown, Pencil, Trash2 } from 'lucide-react';
 import { PAYMENT_LABELS, type Transaction } from '../../data/types.ts';
-import { formatKurus } from '../../lib/money.ts';
+import { formatKurus, formatMoney } from '../../lib/money.ts';
+import { useStore } from '../../state/store.tsx';
 import { relativeDay, shortDate } from '../../lib/date.ts';
 import { IconButton, cx } from '../ui/primitives.tsx';
 import { CategoryBadge, CategoryLabel, useCategoryMap } from './shared.tsx';
@@ -27,6 +28,10 @@ interface Props {
 }
 
 const signed = (t: Transaction): string => `${t.type === 'income' ? '+' : '−'}${formatKurus(t.amountKurus)}`;
+/** "$50,00" for transactions on a foreign-currency account, otherwise null. */
+const original = (t: Transaction, currency: 'TRY' | 'USD' | 'EUR' | undefined): string | null =>
+  t.foreignMinor !== undefined && currency && currency !== 'TRY' ? formatMoney(t.foreignMinor, currency) : null;
+
 const amountClass = (t: Transaction): string => cx('tnum whitespace-nowrap text-right font-semibold', t.type === 'income' ? 'text-income' : 'text-expense');
 
 function SortHead({ label, k, sort, align }: { label: string; k: SortKey; sort: NonNullable<Props['sort']>; align?: 'right' }) {
@@ -44,6 +49,7 @@ function SortHead({ label, k, sort, align }: { label: string; k: SortKey; sort: 
 
 function Table({ txs, variant, selection, sort, onEdit, onDelete }: Props) {
   const cats = useCategoryMap();
+  const accounts = useStore().data.accounts;
   const full = variant === 'full';
   const allSelected = Boolean(selection) && txs.length > 0 && txs.every((t) => selection?.selected.has(t.id));
   return (
@@ -73,7 +79,7 @@ function Table({ txs, variant, selection, sort, onEdit, onDelete }: Props) {
           {sort ? <SortHead label="Tarih" k="date" sort={sort} /> : <th scope="col" className="px-3 py-2 font-medium">Tarih</th>}
           <th scope="col" className="px-3 py-2 font-medium">Kategori</th>
           <th scope="col" className="px-3 py-2 font-medium">Açıklama</th>
-          {full && <th scope="col" className="hidden px-3 py-2 font-medium lg:table-cell">Ödeme Yöntemi</th>}
+          {full && <th scope="col" className="hidden px-3 py-2 font-medium lg:table-cell">Hesap</th>}
           {sort ? <SortHead label="Tutar" k="amount" sort={sort} align="right" /> : <th scope="col" className="px-3 py-3 text-right font-medium">Tutar</th>}
           {full && <th scope="col" className="px-3 py-3 text-right font-medium"><span className="sr-only">İşlemler</span></th>}
         </tr>
@@ -105,8 +111,13 @@ function Table({ txs, variant, selection, sort, onEdit, onDelete }: Props) {
                 )}
               </td>
               <td className="truncate px-3 text-muted" title={t.note}>{t.note || '—'}</td>
-              {full && <td className="hidden truncate px-3 text-muted lg:table-cell">{PAYMENT_LABELS[t.paymentMethod]}</td>}
-              <td className={cx('px-3', amountClass(t))}>{signed(t)}</td>
+              {full && <td className="hidden truncate px-3 text-muted lg:table-cell" title={PAYMENT_LABELS[t.paymentMethod]}>{accounts.find((a) => a.id === t.accountId)?.name ?? '—'}</td>}
+              <td className={cx('px-3', amountClass(t))}>
+                {signed(t)}
+                {original(t, accounts.find((a) => a.id === t.accountId)?.currency) && (
+                  <span className="block text-xs font-normal text-muted">{original(t, accounts.find((a) => a.id === t.accountId)?.currency)}</span>
+                )}
+              </td>
               {full && (
                 <td className="px-3">
                   <span className="flex justify-end gap-1">
@@ -125,6 +136,7 @@ function Table({ txs, variant, selection, sort, onEdit, onDelete }: Props) {
 
 function DayList({ txs, onEdit, today }: Pick<Props, 'txs' | 'onEdit' | 'today'>) {
   const cats = useCategoryMap();
+  const accounts = useStore().data.accounts;
   const days: [string, Transaction[]][] = [];
   for (const t of txs) {
     const last = days[days.length - 1];
@@ -150,7 +162,7 @@ function DayList({ txs, onEdit, today }: Pick<Props, 'txs' | 'onEdit' | 'today'>
                       <CategoryBadge category={cat} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate font-medium">{cat?.name ?? 'Silinmiş kategori'}</span>
-                        <span className="block truncate text-xs text-muted">{t.note || PAYMENT_LABELS[t.paymentMethod]}</span>
+                        <span className="block truncate text-xs text-muted">{t.note || PAYMENT_LABELS[t.paymentMethod]}{original(t, accounts.find((a) => a.id === t.accountId)?.currency) ? ` · ${original(t, accounts.find((a) => a.id === t.accountId)?.currency)}` : ''}</span>
                       </span>
                       <span className={amountClass(t)}>{signed(t)}</span>
                     </button>

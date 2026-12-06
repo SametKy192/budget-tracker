@@ -1,10 +1,48 @@
 export type TxType = 'income' | 'expense';
 export type PaymentMethod = 'cash' | 'card' | 'bank' | 'other';
 
+export type Currency = 'TRY' | 'USD' | 'EUR';
+export const CURRENCIES: Currency[] = ['TRY', 'USD', 'EUR'];
+export const CURRENCY_SYMBOL: Record<Currency, string> = { TRY: '₺', USD: '$', EUR: '€' };
+
+export type AccountType = 'cash' | 'bank' | 'card' | 'savings';
+export const ACCOUNT_TYPE_LABELS: Record<AccountType, string> = {
+  cash: 'Nakit',
+  bank: 'Banka hesabı',
+  card: 'Kredi kartı',
+  savings: 'Birikim',
+};
+
+export interface Account {
+  id: string;
+  name: string;
+  type: AccountType;
+  currency: Currency;
+  /** Balance when the account was added, in the account's own currency (minor units). May be negative. */
+  openingMinor: number;
+}
+
+/** Money moved between two accounts. Not income or expense, so reports ignore it. */
+export interface Transfer {
+  id: string;
+  date: string; // YYYY-MM-DD
+  fromId: string;
+  toId: string;
+  /** Leaves the source account, in its currency. */
+  fromMinor: number;
+  /** Arrives in the target account, in its currency. */
+  toMinor: number;
+  note: string;
+}
+
 export interface Transaction {
   id: string;
   type: TxType;
+  /** Always the TRY value, so every report works in one currency. */
   amountKurus: number;
+  accountId: string;
+  /** Amount in the account's own currency; only set for non-TRY accounts. */
+  foreignMinor?: number;
   categoryId: string;
   date: string; // YYYY-MM-DD, local
   paymentMethod: PaymentMethod;
@@ -52,6 +90,8 @@ export interface Settings {
   defaultBudgetKurus: number;
   /** Keys "templateId:YYYY-MM" of recurring copies the user deleted. */
   skippedRecurring?: string[];
+  /** TRY per one unit of the currency, entered by the user. */
+  rates: Record<Exclude<Currency, 'TRY'>, number>;
 }
 
 export interface AppData {
@@ -60,6 +100,8 @@ export interface AppData {
   budgets: Budget[];
   goals: Goal[];
   upcoming: UpcomingPayment[];
+  accounts: Account[];
+  transfers: Transfer[];
   settings: Settings;
 }
 

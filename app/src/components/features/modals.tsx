@@ -9,7 +9,7 @@ import { Button, Field } from '../ui/primitives.tsx';
 
 const FORM_ID = 'simple-form';
 
-function FormModal({ title, submitLabel, onClose, onSubmit, children, width = 440 }: {
+export function FormModal({ title, submitLabel, onClose, onSubmit, children, width = 440 }: {
   title: string;
   submitLabel: string;
   onClose: () => void;
@@ -43,7 +43,7 @@ function FormModal({ title, submitLabel, onClose, onSubmit, children, width = 44
   );
 }
 
-function AmountInput({ id, label, value, onChange, error, autoFocus, hint }: {
+export function AmountInput({ id, label, value, onChange, error, autoFocus, hint }: {
   id: string; label: string; value: string; onChange: (v: string) => void; error?: string; autoFocus?: boolean; hint?: string;
 }) {
   return (

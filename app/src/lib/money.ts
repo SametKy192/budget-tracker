@@ -23,3 +23,23 @@ export function parseToKurus(input: string): number {
 export const kurusToInput = (kurus: number): string => (kurus / 100).toFixed(2).replace('.', ',');
 
 export const percent = (part: number, total: number): number => (total > 0 ? Math.round((part / total) * 100) : 0);
+
+const foreignFmt: Record<string, Intl.NumberFormat> = {
+  USD: new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'USD' }),
+  EUR: new Intl.NumberFormat('tr-TR', { style: 'currency', currency: 'EUR' }),
+};
+
+/** Amount in minor units of any supported currency: (12345, 'USD') -> "$123,45". */
+export const formatMoney = (minor: number, currency: 'TRY' | 'USD' | 'EUR'): string =>
+  currency === 'TRY' ? formatKurus(minor) : foreignFmt[currency].format(minor / 100);
+
+/** "-1250,5" or "1250" -> kuruş (may be negative). Empty means 0. NaN when unreadable. */
+export function parseSignedToKurus(input: string): number {
+  const s = input.trim().replace('−', '-');
+  if (s === '') return 0;
+  if (s.startsWith('-')) {
+    const v = parseToKurus(s.slice(1));
+    return Number.isFinite(v) ? -v : NaN;
+  }
+  return parseToKurus(s);
+}
