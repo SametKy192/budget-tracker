@@ -16,6 +16,9 @@ A Turkish-language personal finance web app. Your data stays in your browser; no
 ## Özellikler
 
 - **Genel Bakış:** bakiye, gelir, gider ve tasarruf oranı (geçen aya göre değişimle), son 6 ay grafiği, bütçe halkası ve günlük harcanabilir tutar, kategori dağılımı, yaklaşan ödemeler, birikim hedefleri
+- **Öngörüler:** ay sonu harcama tahmini, kategori bütçesini aşma uyarısı, alışılmadık yüksek harcama tespiti (geçmiş aylardan öğrenir)
+- **Hızlı giriş:** banka ekstresi (CSV) içe aktarma, açıklamadan otomatik kategori, sık kullanılan işlemler tek dokunuşla
+- **Hesaplar:** nakit, banka, kart ve birikim hesapları, hesaplar arası transfer, USD / EUR hesapları (kurlar elle girilir), toplam varlık
 - **İşlemler:** arama, tür / kategori / ödeme yöntemi / tarih aralığı filtresi, sıralama, sayfalama, çoklu silme, CSV indirme, “Geri al”
 - **Bütçeler:** kategori bazlı limitler, durum etiketleri (Yolunda / Sınıra yakın / Aşıldı), geçen ayın bütçesini kopyalama
 - **Raporlar:** 3 / 6 / 12 aylık trend, net birikim çizgisi, kategori karşılaştırması, öne çıkanlar
@@ -56,6 +59,7 @@ npm run build      # üretim derlemesi (app/dist)
 - [x] Yayınlama: GitHub Pages (`HashRouter`, göreli `base`, Actions ile otomatik dağıtım)
 - [ ] Birden fazla cihazda kullanım: hesap ve sunucu. Veri katmanı `Repository` arayüzünün arkasında olduğu için yalnızca yeni bir REST uygulaması yazmak yeterli.
 - [ ] Yaygın kullanım için ilk açılışta kısa bir tanıtım turu.
+- [ ] Kurların internetten otomatik çekilmesi (şu an elle girilir; gizlilik için dış istek yapılmıyor).
 
 ## Lisans
 

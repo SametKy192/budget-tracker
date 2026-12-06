@@ -1,11 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { buildDemoData, buildEmptyData } from '../data/seed.ts';
 import { localStorageRepository, parseAppData, type Repository } from '../data/repository.ts';
-import type { AppData, Category, Goal, Theme, Transaction, UpcomingPayment } from '../data/types.ts';
+import type { Account, AppData, Category, Currency, Goal, Theme, Transaction, Transfer, UpcomingPayment } from '../data/types.ts';
 import { currentMonth, daysInMonth, monthOf, shiftMonth } from '../lib/date.ts';
 
 export type NewTransaction = Omit<Transaction, 'id' | 'recurringOf'>;
 export type NewGoal = Omit<Goal, 'id' | 'createdAt' | 'savedKurus'> & { savedKurus?: number };
+
+export type NewAccount = Omit<Account, 'id'>;
+export type NewTransfer = Omit<Transfer, 'id'>;
 
 export interface Store {
   status: 'loading' | 'ready' | 'error';
@@ -30,6 +33,16 @@ export interface Store {
   updateCategory: (id: string, input: Omit<Category, 'id'>) => void;
   /** Returns an error message when the category is in use. */
   deleteCategory: (id: string) => string | null;
+  addAccount: (input: NewAccount) => Account;
+  updateAccount: (id: string, input: NewAccount) => string | null;
+  /** Returns an error message when the account is in use or is the last one. */
+  deleteAccount: (id: string) => string | null;
+  addTransfer: (input: NewTransfer) => Transfer;
+  deleteTransfer: (id: string) => Transfer | undefined;
+  restoreTransfer: (transfer: Transfer) => void;
+  setRate: (currency: Exclude<Currency, 'TRY'>, rate: number) => void;
+  /** Adds many transactions at once (bank statement import). */
+  addTransactions: (inputs: NewTransaction[]) => number;
   setTheme: (theme: Theme) => void;
   setDefaultBudget: (kurus: number) => void;
   exportJson: () => string;
@@ -202,6 +215,48 @@ export function StoreProvider({ children, repository = localStorageRepository }:
         if (used > 0) return `Bu kategoride ${used} işlem var. Önce işlemleri başka bir kategoriye taşıyın veya silin.`;
         commit((d) => ({ ...d, categories: d.categories.filter((c) => c.id !== id), budgets: d.budgets.filter((b) => b.categoryId !== id) }));
         return null;
+      },
+
+      addAccount(input) {
+        const account: Account = { ...input, id: uid() };
+        commit((d) => ({ ...d, accounts: [...d.accounts, account] }));
+        return account;
+      },
+      updateAccount(id, input) {
+        const used = ref.current.transactions.some((t) => t.accountId === id) || ref.current.transfers.some((t) => t.fromId === id || t.toId === id);
+        const old = ref.current.accounts.find((a) => a.id === id);
+        if (old && used && old.currency !== input.currency) return 'Bu hesapta işlem var; para birimi değiştirilemez.';
+        commit((d) => ({ ...d, accounts: d.accounts.map((a) => (a.id === id ? { ...a, ...input } : a)) }));
+        return null;
+      },
+      deleteAccount(id) {
+        const d = ref.current;
+        if (d.accounts.length <= 1) return 'En az bir hesap kalmalı.';
+        const n = d.transactions.filter((t) => t.accountId === id).length + d.transfers.filter((t) => t.fromId === id || t.toId === id).length;
+        if (n > 0) return `Bu hesapta ${n} işlem/transfer var. Önce onları silin veya başka hesaba taşıyın.`;
+        commit((x) => ({ ...x, accounts: x.accounts.filter((a) => a.id !== id) }));
+        return null;
+      },
+      addTransfer(input) {
+        const transfer: Transfer = { ...input, id: uid() };
+        commit((d) => ({ ...d, transfers: [...d.transfers, transfer] }));
+        return transfer;
+      },
+      deleteTransfer(id) {
+        const found = ref.current.transfers.find((t) => t.id === id);
+        commit((d) => ({ ...d, transfers: d.transfers.filter((t) => t.id !== id) }));
+        return found;
+      },
+      restoreTransfer(transfer) {
+        commit((d) => ({ ...d, transfers: [...d.transfers, transfer] }));
+      },
+      setRate(currency, rate) {
+        commit((d) => ({ ...d, settings: { ...d.settings, rates: { ...d.settings.rates, [currency]: rate } } }));
+      },
+      addTransactions(inputs) {
+        if (inputs.length === 0) return 0;
+        commit((d) => withRecurring({ ...d, transactions: [...d.transactions, ...inputs.map((i) => ({ ...i, id: uid() }))] }));
+        return inputs.length;
       },
 
       setTheme(theme) {

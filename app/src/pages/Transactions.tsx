@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, Download, Search, SearchX, Trash2, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, FileUp, Search, SearchX, Trash2, X } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
-import { PAYMENT_LABELS, type PaymentMethod, type Transaction, type TxType } from '../data/types.ts';
+import { PAYMENT_LABELS, type Transaction, type TxType } from '../data/types.ts';
 import { sortTransactions } from '../lib/calc.ts';
 import { daysInMonth, monthLabel, todayStr } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Button, Card, EmptyState, IconButton, Segmented, cx } from '../components/ui/primitives.tsx';
 import { ConfirmDialog } from '../components/ui/Modal.tsx';
+import { ImportModal } from '../components/features/ImportModal.tsx';
 import { TransactionsView, type SortKey, type SortState } from '../components/features/TransactionsView.tsx';
 import { Receipt } from 'lucide-react';
 
@@ -17,11 +18,11 @@ interface Filters {
   q: string;
   type: 'all' | TxType;
   categoryId: string;
-  payment: 'all' | PaymentMethod;
+  accountId: string;
   from: string;
   to: string;
 }
-const EMPTY: Filters = { q: '', type: 'all', categoryId: 'all', payment: 'all', from: '', to: '' };
+const EMPTY: Filters = { q: '', type: 'all', categoryId: 'all', accountId: 'all', from: '', to: '' };
 
 // Cells starting with = + - @ are formulas in Excel/Sheets; prefix them so they stay text.
 function csvCell(v: string): string {
@@ -40,6 +41,7 @@ export default function Transactions() {
   const [page, setPage] = useState(1);
   const [selected, setSelected] = useState<Set<string>>(new Set());
   const [confirm, setConfirm] = useState(false);
+  const [importing, setImporting] = useState(false);
 
   const categories = new Map(data.categories.map((c) => [c.id, c]));
   const customRange = filters.from !== '' || filters.to !== '';
@@ -53,7 +55,7 @@ export default function Transactions() {
       if (t.date < from || t.date > to) return false;
       if (filters.type !== 'all' && t.type !== filters.type) return false;
       if (filters.categoryId !== 'all' && t.categoryId !== filters.categoryId) return false;
-      if (filters.payment !== 'all' && t.paymentMethod !== filters.payment) return false;
+      if (filters.accountId !== 'all' && t.accountId !== filters.accountId) return false;
       if (!q) return true;
       const haystack = `${categories.get(t.categoryId)?.name ?? ''} ${t.note} ${formatKurus(t.amountKurus)} ${t.amountKurus / 100}`.toLocaleLowerCase('tr-TR');
       return haystack.includes(q);
@@ -91,9 +93,9 @@ export default function Transactions() {
   };
 
   const exportCsv = () => {
-    const head = ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Ödeme Yöntemi', 'Tutar'];
+    const head = ['Tarih', 'Tür', 'Kategori', 'Açıklama', 'Hesap', 'Ödeme Yöntemi', 'Tutar'];
     const lines = filtered.map((t: Transaction) =>
-      [t.date, t.type === 'income' ? 'Gelir' : 'Gider', categories.get(t.categoryId)?.name ?? '', t.note, PAYMENT_LABELS[t.paymentMethod], (t.amountKurus / 100).toFixed(2).replace('.', ',')]
+      [t.date, t.type === 'income' ? 'Gelir' : 'Gider', categories.get(t.categoryId)?.name ?? '', t.note, data.accounts.find((a) => a.id === t.accountId)?.name ?? '', PAYMENT_LABELS[t.paymentMethod], (t.amountKurus / 100).toFixed(2).replace('.', ',')]
         .map(csvCell).join(';')
     );
     const blob = new Blob(['﻿' + [head.join(';'), ...lines].join('\r\n')], { type: 'text/csv;charset=utf-8' });
@@ -136,9 +138,9 @@ export default function Transactions() {
             <optgroup label="Gider">{data.categories.filter((c) => c.type === 'expense').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>
             <optgroup label="Gelir">{data.categories.filter((c) => c.type === 'income').map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}</optgroup>
           </select>
-          <select aria-label="Ödeme yöntemi" className="field-ctl xl:col-span-2" value={filters.payment} onChange={(e) => set('payment', e.target.value as Filters['payment'])}>
-            <option value="all">Tüm yöntemler</option>
-            {(Object.keys(PAYMENT_LABELS) as PaymentMethod[]).map((k) => <option key={k} value={k}>{PAYMENT_LABELS[k]}</option>)}
+          <select aria-label="Hesap" className="field-ctl xl:col-span-2" value={filters.accountId} onChange={(e) => set('accountId', e.target.value)}>
+            <option value="all">Tüm hesaplar</option>
+            {data.accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <label className="flex items-center gap-2 text-xs text-muted xl:col-span-3">
             <span className="w-16 shrink-0">Başlangıç</span>
@@ -150,6 +152,7 @@ export default function Transactions() {
           </label>
           <div className="flex gap-2 sm:col-span-2 xl:col-span-6 xl:justify-end">
             <Button icon={X} onClick={() => setFilters(EMPTY)} disabled={!dirty}>Filtreleri temizle</Button>
+            <Button icon={FileUp} onClick={() => setImporting(true)}>Ekstre aktar</Button>
             <Button icon={Download} onClick={exportCsv} disabled={filtered.length === 0}>CSV indir</Button>
           </div>
         </div>
@@ -208,6 +211,8 @@ export default function Transactions() {
           </>
         )}
       </Card>
+
+      {importing && <ImportModal onClose={() => setImporting(false)} />}
 
       {confirm && (
         <ConfirmDialog

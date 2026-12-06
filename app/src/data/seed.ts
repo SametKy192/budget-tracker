@@ -1,6 +1,7 @@
 import { addDays, currentMonth, daysInMonth, shiftMonth, todayStr } from '../lib/date.ts';
 import { DEFAULT_CATEGORIES } from './categories.ts';
-import type { AppData, Budget, PaymentMethod, Transaction } from './types.ts';
+import { DEFAULT_ACCOUNT, DEFAULT_RATES } from './accounts.ts';
+import type { Account, AppData, Budget, PaymentMethod, Transaction } from './types.ts';
 
 let counter = 0;
 const uid = (): string => `seed-${++counter}`;
@@ -8,10 +9,13 @@ const tl = (n: number): number => Math.round(n * 100);
 
 type Row = [day: number, type: 'income' | 'expense', categoryId: string, tl: number, note: string, pay: PaymentMethod];
 
+/** Demo accounts: card spending goes on the card, cash on the wallet, the rest on the bank account. */
+const ACCOUNT_BY_PAYMENT: Record<PaymentMethod, string> = { bank: 'acc-bank', card: 'acc-card', cash: 'acc-cash', other: 'acc-bank' };
+
 function tx([day, type, categoryId, amount, note, pay]: Row, month: string): Transaction {
   const d = Math.min(day, daysInMonth(month));
   return {
-    id: uid(), type, amountKurus: tl(amount), categoryId, paymentMethod: pay, note, recurring: false,
+    id: uid(), type, amountKurus: tl(amount), accountId: ACCOUNT_BY_PAYMENT[pay], categoryId, paymentMethod: pay, note, recurring: false,
     date: `${month}-${String(d).padStart(2, '0')}`,
   };
 }
@@ -73,7 +77,22 @@ export function buildDemoData(): AppData {
   }
 
   const today = todayStr();
+  const accounts: Account[] = [
+    { id: 'acc-bank', name: 'Maaş hesabı', type: 'bank', currency: 'TRY', openingMinor: tl(15000) },
+    { id: 'acc-card', name: 'Kredi kartı', type: 'card', currency: 'TRY', openingMinor: 0 },
+    { id: 'acc-cash', name: 'Cüzdan', type: 'cash', currency: 'TRY', openingMinor: tl(6000) },
+    { id: 'acc-usd', name: 'Dolar birikimi', type: 'savings', currency: 'USD', openingMinor: 120000 },
+  ];
   return {
+    accounts,
+    transfers: [
+      { id: 'tr-usd', date: addDays(today, -20), fromId: 'acc-bank', toId: 'acc-usd', fromMinor: tl(10000), toMinor: 23800, note: 'Dolar aldım' },
+      // Monthly credit-card payments from the salary account.
+      ...HISTORY.map((_, i) => ({
+        id: `tr-card-${i}`, date: `${shiftMonth(month, i - HISTORY.length)}-20`, fromId: 'acc-bank', toId: 'acc-card',
+        fromMinor: tl(8000), toMinor: tl(8000), note: 'Kart ödemesi',
+      })),
+    ],
     transactions,
     categories: DEFAULT_CATEGORIES,
     budgets,
@@ -87,13 +106,14 @@ export function buildDemoData(): AppData {
       { id: 'up-2', name: 'Sigorta primi', amountKurus: tl(2150), dueDate: addDays(today, 10), paid: false },
       { id: 'up-3', name: 'Spor salonu üyeliği', amountKurus: tl(950), dueDate: addDays(today, 15), paid: false },
     ],
-    settings: { theme: 'light', defaultBudgetKurus: tl(25000) },
+    settings: { theme: 'light', defaultBudgetKurus: tl(25000), rates: { ...DEFAULT_RATES } },
   };
 }
 
 export function buildEmptyData(theme: AppData['settings']['theme']): AppData {
   return {
     transactions: [], categories: DEFAULT_CATEGORIES, budgets: [], goals: [], upcoming: [],
-    settings: { theme, defaultBudgetKurus: 0 },
+    accounts: [{ ...DEFAULT_ACCOUNT }], transfers: [],
+    settings: { theme, defaultBudgetKurus: 0, rates: { ...DEFAULT_RATES } },
   };
 }

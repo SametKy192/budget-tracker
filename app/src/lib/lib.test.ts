@@ -6,7 +6,7 @@ import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory,
 import type { Transaction } from '../data/types.ts';
 
 const tx = (over: Partial<Transaction>): Transaction => ({
-  id: 'x', type: 'expense', amountKurus: 100, categoryId: 'a', date: '2026-12-01', paymentMethod: 'card', note: '', recurring: false, ...over,
+  id: 'x', type: 'expense', amountKurus: 100, accountId: 'acc-main', categoryId: 'a', date: '2026-12-01', paymentMethod: 'card', note: '', recurring: false, ...over,
 });
 
 test('formats and parses money in kuruş', () => {
