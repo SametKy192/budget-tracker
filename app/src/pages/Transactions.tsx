@@ -23,7 +23,9 @@ interface Filters {
 }
 const EMPTY: Filters = { q: '', type: 'all', categoryId: 'all', payment: 'all', from: '', to: '' };
 
+// Cells starting with = + - @ are formulas in Excel/Sheets; prefix them so they stay text.
 function csvCell(v: string): string {
+  if (/^[=+\-@\t\r]/.test(v)) v = `'${v}`;
   return /[";\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v;
 }
 
