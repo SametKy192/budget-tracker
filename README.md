@@ -1,5 +1,7 @@
 # Bütçe Takip
 
+**Canlı demo:** <https://sametky192.github.io/budget-tracker/>
+
 [![CI](https://github.com/SametKy192/budget-tracker/actions/workflows/ci.yml/badge.svg)](https://github.com/SametKy192/budget-tracker/actions/workflows/ci.yml)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
@@ -47,11 +49,11 @@ npm test           # hesaplama birim testleri
 npm run build      # üretim derlemesi (app/dist)
 ```
 
-İlk açılışta uygulama boş görünmesin diye demo veri yüklenir. Ayarlar sayfasından silinebilir veya yeniden yüklenebilir.
+İlk açılışta uygulama boş başlar ve karşılama ekranı gösterilir; demo veri isteğe bağlı yüklenir. Veri tarayıcıya özeldir, bu yüzden Ayarlar sayfasından düzenli JSON yedeği almanız önerilir.
 
 ## Yol haritası
 
-- [ ] **Yayınlama (sıradaki iş):** GitHub Pages üzerinden herkesin açabileceği bir adrese koymak. Yapılacaklar: Vite `base` ayarı (`/budget-tracker/`), sayfa yönlendirmesi için 404 yedeği ya da `HashRouter`, GitHub Actions ile otomatik dağıtım.
+- [x] Yayınlama: GitHub Pages (`HashRouter`, göreli `base`, Actions ile otomatik dağıtım)
 - [ ] Birden fazla cihazda kullanım: hesap ve sunucu. Veri katmanı `Repository` arayüzünün arkasında olduğu için yalnızca yeni bir REST uygulaması yazmak yeterli.
 - [ ] Yaygın kullanım için ilk açılışta kısa bir tanıtım turu.
 
