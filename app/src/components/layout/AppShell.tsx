@@ -11,7 +11,7 @@ import { Button, IconButton, Skeleton, cx } from '../ui/primitives.tsx';
 import { Modal } from '../ui/Modal.tsx';
 import { ToastHost } from '../ui/ToastHost.tsx';
 import { TransactionModal } from '../features/TransactionModal.tsx';
-import { TourModal } from '../features/TourModal.tsx';
+import { Tour } from '../features/Tour.tsx';
 
 interface NavItem {
   to: string;
@@ -70,6 +70,7 @@ function Sidebar() {
             end={to === '/'}
             aria-label={label}
             title={label}
+            data-tour={`nav${to}`}
             className={({ isActive }) =>
               cx(
                 'flex h-10 items-center justify-center gap-3 rounded-ctl border-l-2 text-sm font-medium transition-colors duration-150 xl:justify-start xl:px-3',
@@ -97,6 +98,7 @@ function BottomNav() {
       key={item.to}
       to={item.to}
       end={item.to === '/'}
+      data-tour={`nav${item.to}`}
       className={({ isActive }) =>
         cx('flex h-full flex-col items-center justify-center gap-1 text-xs font-medium', isActive ? 'text-primary' : 'text-muted')
       }
@@ -115,13 +117,14 @@ function BottomNav() {
             type="button"
             onClick={openAddTransaction}
             aria-label="İşlem ekle"
+            data-tour="add"
             className="-mt-6 grid h-14 w-14 place-items-center rounded-full bg-primary text-primary-fg shadow-[0_4px_12px_rgba(0,0,0,0.2)] transition-opacity duration-150 hover:opacity-90"
           >
             <Plus size={24} aria-hidden="true" />
           </button>
         </div>
         {tab(NAV[2])}
-        <button type="button" onClick={() => setMore(true)} className="flex h-full flex-col items-center justify-center gap-1 text-xs font-medium text-muted">
+        <button type="button" data-tour="more" onClick={() => setMore(true)} className="flex h-full flex-col items-center justify-center gap-1 text-xs font-medium text-muted">
           <Ellipsis size={20} aria-hidden="true" />
           Daha fazla
         </button>
@@ -172,7 +175,7 @@ function PageHeader() {
       <div className="flex flex-wrap items-center gap-2">
         <MonthSwitcher />
         <Button onClick={() => setMonth(currentMonth())} disabled={month === currentMonth()}>Bu ay</Button>
-        <Button variant="primary" icon={Plus} onClick={openAddTransaction} className="hidden md:inline-flex">İşlem Ekle</Button>
+        <Button variant="primary" icon={Plus} onClick={openAddTransaction} data-tour="add" className="hidden md:inline-flex">İşlem Ekle</Button>
       </div>
     </header>
   );
@@ -221,7 +224,7 @@ export function AppShell() {
       </div>
       <BottomNav />
       {txModal && <TransactionModal />}
-      {tourOpen && status === 'ready' && !txModal && <TourModal onClose={closeTour} />}
+      {tourOpen && status === 'ready' && !txModal && <Tour onClose={closeTour} />}
       <ToastHost />
     </>
   );
