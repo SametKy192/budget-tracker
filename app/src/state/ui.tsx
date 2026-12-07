@@ -24,7 +24,19 @@ interface UiState {
   openAddTransaction: () => void;
   openEditTransaction: (tx: Transaction) => void;
   closeTransactionModal: () => void;
+  tourOpen: boolean;
+  openTour: () => void;
+  closeTour: () => void;
 }
+
+const TOUR_KEY = 'budget-tour-seen';
+const tourSeen = (): boolean => {
+  try {
+    return localStorage.getItem(TOUR_KEY) === '1';
+  } catch {
+    return true; // storage blocked: do not nag on every load
+  }
+};
 
 const UiContext = createContext<UiState | null>(null);
 
@@ -32,6 +44,7 @@ export function UiProvider({ children }: { children: ReactNode }) {
   const [month, setMonth] = useState(currentMonth());
   const [toast, setToast] = useState<Toast | null>(null);
   const [txModal, setTxModal] = useState<UiState['txModal']>(null);
+  const [tourOpen, setTourOpen] = useState(() => !tourSeen());
   const timer = useRef<number>(0);
   const seq = useRef(0);
 
@@ -50,8 +63,18 @@ export function UiProvider({ children }: { children: ReactNode }) {
       openAddTransaction: () => setTxModal('new'),
       openEditTransaction: (tx) => setTxModal(tx),
       closeTransactionModal: () => setTxModal(null),
+      tourOpen,
+      openTour: () => setTourOpen(true),
+      closeTour: () => {
+        setTourOpen(false);
+        try {
+          localStorage.setItem(TOUR_KEY, '1');
+        } catch {
+          /* ignore: the tour may show again next visit */
+        }
+      },
     }),
-    [month, toast, txModal, notify, dismissToast]
+    [month, toast, txModal, tourOpen, notify, dismissToast]
   );
   return <UiContext.Provider value={value}>{children}</UiContext.Provider>;
 }

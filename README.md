@@ -58,7 +58,7 @@ npm run build      # üretim derlemesi (app/dist)
 
 - [x] Yayınlama: GitHub Pages (`HashRouter`, göreli `base`, Actions ile otomatik dağıtım)
 - [ ] Birden fazla cihazda kullanım: hesap ve sunucu. Veri katmanı `Repository` arayüzünün arkasında olduğu için yalnızca yeni bir REST uygulaması yazmak yeterli.
-- [ ] Yaygın kullanım için ilk açılışta kısa bir tanıtım turu.
+- [x] İlk açılışta kısa tanıtım turu (Ayarlar’dan yeniden açılabilir)
 - [ ] Kurların internetten otomatik çekilmesi (şu an elle girilir; gizlilik için dış istek yapılmıyor).
 
 ## Lisans

@@ -11,6 +11,7 @@ import { Button, IconButton, Skeleton, cx } from '../ui/primitives.tsx';
 import { Modal } from '../ui/Modal.tsx';
 import { ToastHost } from '../ui/ToastHost.tsx';
 import { TransactionModal } from '../features/TransactionModal.tsx';
+import { TourModal } from '../features/TourModal.tsx';
 
 interface NavItem {
   to: string;
@@ -207,7 +208,8 @@ function Gate() {
 }
 
 export function AppShell() {
-  const { txModal } = useUi();
+  const { txModal, tourOpen, closeTour } = useUi();
+  const { status } = useStore();
   return (
     <>
       <Sidebar />
@@ -219,6 +221,7 @@ export function AppShell() {
       </div>
       <BottomNav />
       {txModal && <TransactionModal />}
+      {tourOpen && status === 'ready' && !txModal && <TourModal onClose={closeTour} />}
       <ToastHost />
     </>
   );

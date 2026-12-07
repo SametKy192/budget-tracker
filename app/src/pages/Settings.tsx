@@ -1,5 +1,5 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { Database, Download, Pencil, Plus, Trash2, Upload } from 'lucide-react';
+import { Database, Download, Info, Pencil, Plus, Trash2, Upload } from 'lucide-react';
 import type { Category, TxType } from '../data/types.ts';
 import { CATEGORY_COLORS } from '../data/categories.ts';
 import { useStore } from '../state/store.tsx';
@@ -77,7 +77,7 @@ function CategoryModal({ category, onClose }: { category?: Category; onClose: ()
 export default function Settings() {
   const store = useStore();
   const { data } = store;
-  const { notify } = useUi();
+  const { notify, openTour } = useUi();
   const fileRef = useRef<HTMLInputElement>(null);
   const [budget, setBudget] = useState(kurusToInput(data.settings.defaultBudgetKurus));
   const [budgetError, setBudgetError] = useState<string>();
@@ -167,6 +167,7 @@ export default function Settings() {
             <Button icon={Download} onClick={download} className="justify-start">JSON olarak dışa aktar</Button>
             <Button icon={Upload} onClick={() => fileRef.current?.click()} className="justify-start">JSON içe aktar</Button>
             <input ref={fileRef} type="file" accept="application/json,.json" hidden onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+            <Button icon={Info} onClick={openTour} className="justify-start">Tanıtım turunu göster</Button>
             <Button icon={Database} onClick={() => setConfirm('demo')} className="justify-start">Demo veriyi yükle</Button>
             <Button variant="danger" icon={Trash2} onClick={() => setConfirm('clear')} className="justify-start">Tüm veriyi sil</Button>
           </div>
