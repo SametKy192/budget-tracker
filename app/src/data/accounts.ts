@@ -34,3 +34,21 @@ export function netWorthKurus(data: Pick<AppData, 'accounts' | 'transactions' | 
     0
   );
 }
+
+/**
+ * Net worth at the end of each given month (YYYY-MM), at today's rates. Opening balances count from
+ * the start, since accounts have no creation date.
+ */
+export function netWorthHistory(
+  data: Pick<AppData, 'accounts' | 'transactions' | 'transfers' | 'settings'>,
+  months: string[]
+): { month: string; kurus: number }[] {
+  return months.map((month) => {
+    const until = (date: string) => date.slice(0, 7) <= month;
+    return netWorthKurus({
+      ...data,
+      transactions: data.transactions.filter((t) => until(t.date)),
+      transfers: data.transfers.filter((t) => until(t.date)),
+    });
+  }).map((kurus, i) => ({ month: months[i], kurus }));
+}

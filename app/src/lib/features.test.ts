@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { accountBalance, netWorthKurus, toKurus } from '../data/accounts.ts';
+import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data/accounts.ts';
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
@@ -185,4 +185,11 @@ test('regular large payments such as rent are not called unusual', () => {
   assert.ok(!out.some((x) => x.id === 'big-expense'));
   const odd = buildInsights(data([...hist, tx('2026-12-03', 9000, 'giyim')]), '2026-12', '2026-12-10');
   assert.ok(odd.some((x) => x.id === 'big-expense'));
+});
+
+test('net worth history only counts what happened up to each month end', () => {
+  const acc: Account = { id: 'a', name: 'Ana', type: 'bank', currency: 'TRY', openingMinor: tl(1000) };
+  const txs = [tx('2026-10-15', 200, 'market', { type: 'income' }), tx('2026-11-03', 300)];
+  const history = netWorthHistory({ accounts: [acc], transactions: txs, transfers: [], settings }, ['2026-09', '2026-10', '2026-11']);
+  assert.deepEqual(history.map((h) => h.kurus), [tl(1000), tl(1200), tl(900)]);
 });

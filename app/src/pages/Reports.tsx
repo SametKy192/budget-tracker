@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react';
-import { Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
+import { netWorthHistory } from '../data/accounts.ts';
 import { trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
@@ -63,6 +64,10 @@ export default function Reports() {
     return { series: trend(data.transactions, month, period), rows, total, top: rows[0], biggest, avgDaily: Math.round(total / days) };
   }, [data.transactions, month, period, today]);
 
+  const worth = useMemo(
+    () => netWorthHistory(data, lastNMonths(month, period)).map((p) => ({ label: monthShort(p.month), 'Net varlık': p.kurus })),
+    [data, month, period]
+  );
   const chart = view.series.map((s) => ({ label: monthShort(s.month), Gelir: s.income, Gider: s.expense, 'Net birikim': s.net }));
   const empty = view.total === 0 && view.series.every((s) => s.income === 0);
 
@@ -114,6 +119,22 @@ export default function Reports() {
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
+          </Card>
+
+          <Card aria-labelledby="rp-worth">
+            <CardHeader id="rp-worth" title="Net Varlık Geçmişi" />
+            <div role="img" aria-label="Ay sonlarına göre net varlık grafiği" className="h-[240px] min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={worth} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} />
+                  <YAxis tickFormatter={formatCompactKurus} tickLine={false} axisLine={false} width={64} tick={AXIS_TICK} />
+                  <Tooltip content={<ChartTooltip />} />
+                  <Area dataKey="Net varlık" stroke="var(--primary)" strokeWidth={2} fill="var(--primary)" fillOpacity={0.12} isAnimationActive={false} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+            <p className="mt-2 text-xs text-muted">Ay sonu bakiyeleri, Ayarlar’daki güncel kurlarla hesaplanır.</p>
           </Card>
 
           <Card aria-labelledby="rp-cat">
