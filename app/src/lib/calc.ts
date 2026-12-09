@@ -165,3 +165,22 @@ export function spendByWeekday(txs: Transaction[], months: string[], lastDate = 
     average: occurrences[weekday] > 0 ? Math.round(sum / occurrences[weekday]) : 0,
   }));
 }
+
+export interface MonthlyNeed {
+  /** Amount to set aside each month to reach the target on its date. */
+  perMonthKurus: number;
+  /** Whole months left (at least 1), counted in 30.44-day months. */
+  months: number;
+  /** The target date has already passed, so the whole remainder is due. */
+  overdue: boolean;
+}
+
+/** What a goal needs per month to finish by its target date. null once the goal is reached. */
+export function monthlyNeed(goal: { targetKurus: number; savedKurus: number; targetDate: string }, today = todayStr()): MonthlyNeed | null {
+  const remaining = goal.targetKurus - goal.savedKurus;
+  if (remaining <= 0) return null;
+  const daysLeft = (parseDate(goal.targetDate).getTime() - parseDate(today).getTime()) / 86_400_000;
+  if (daysLeft <= 0) return { perMonthKurus: remaining, months: 1, overdue: true };
+  const months = Math.max(1, Math.ceil(daysLeft / 30.44));
+  return { perMonthKurus: Math.ceil(remaining / months), months, overdue: false };
+}

@@ -3,7 +3,7 @@ import { Pencil, PiggyBank, Plus, Target, Trash2 } from 'lucide-react';
 import type { Goal } from '../data/types.ts';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
-import { estimateCompletion } from '../lib/calc.ts';
+import { estimateCompletion, monthlyNeed } from '../lib/calc.ts';
 import { longDate, shortDate, todayStr } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, EmptyState, IconButton, ProgressBar } from '../components/ui/primitives.tsx';
@@ -13,6 +13,7 @@ function GoalCard({ goal, onAdd, onEdit, onDelete }: { goal: Goal; onAdd: () => 
   const pct = goal.targetKurus > 0 ? (goal.savedKurus / goal.targetKurus) * 100 : 0;
   const done = goal.savedKurus >= goal.targetKurus;
   const estimate = estimateCompletion(goal);
+  const need = monthlyNeed(goal);
   const late = !done && estimate !== null && estimate > goal.targetDate;
   return (
     <Card className="flex flex-col gap-4" aria-label={goal.name}>
@@ -28,6 +29,12 @@ function GoalCard({ goal, onAdd, onEdit, onDelete }: { goal: Goal; onAdd: () => 
       <dl className="flex flex-col gap-2 text-sm">
         <div className="flex justify-between gap-3"><dt className="text-muted">Kalan</dt><dd className="tnum font-medium">{formatKurus(Math.max(0, goal.targetKurus - goal.savedKurus))}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-muted">Hedef tarih</dt><dd className="font-medium">{shortDate(goal.targetDate)}</dd></div>
+        {need && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">{need.overdue ? 'Hedef tarihi geçti' : 'Aylık gereken'}</dt>
+            <dd className={need.overdue ? 'tnum font-medium text-expense' : 'tnum font-medium'}>{need.overdue ? `${formatKurus(need.perMonthKurus)} kaldı` : `${formatKurus(need.perMonthKurus)} × ${need.months} ay`}</dd>
+          </div>
+        )}
         <div className="flex justify-between gap-3">
           <dt className="text-muted">Tahmini tamamlanma</dt>
           <dd className="text-right font-medium">{done ? 'Tamamlandı' : estimate === null ? '—' : shortDate(estimate)}</dd>

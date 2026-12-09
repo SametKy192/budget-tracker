@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatKurus, parseToKurus } from './money.ts';
 import { relativeDay, shiftMonth, daysInMonth, lastNMonths } from './date.ts';
-import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, spendByWeekday, summarize } from './calc.ts';
+import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, monthlyNeed, spendByWeekday, summarize } from './calc.ts';
 import type { Transaction } from '../data/types.ts';
 
 const tx = (over: Partial<Transaction>): Transaction => ({
@@ -97,4 +97,15 @@ test('spend by weekday groups expenses and averages over occurrences', () => {
   assert.equal(rows[0].average, 375);
   // Only days up to the 10th count: Mondays = 1 (the 7th).
   assert.equal(spendByWeekday(txs, ['2026-12'], '2026-12-10')[0].average, 1500);
+});
+
+test('monthly need spreads the remainder over the months left', () => {
+  const goal = { targetKurus: 120_000, savedKurus: 0, targetDate: '2027-06-05' };
+  // 182 days from 2026-12-05 -> 6 months -> 20_000 each.
+  assert.deepEqual(monthlyNeed(goal, '2026-12-05'), { perMonthKurus: 20_000, months: 6, overdue: false });
+  assert.equal(monthlyNeed({ ...goal, savedKurus: 120_000 }, '2026-12-05'), null);
+  // Less than a month left still counts as one month.
+  assert.equal(monthlyNeed({ ...goal, targetDate: '2026-12-10' }, '2026-12-05')?.months, 1);
+  // Past the date: everything that is left is due now.
+  assert.deepEqual(monthlyNeed({ ...goal, savedKurus: 20_000, targetDate: '2026-11-01' }, '2026-12-05'), { perMonthKurus: 100_000, months: 1, overdue: true });
 });
