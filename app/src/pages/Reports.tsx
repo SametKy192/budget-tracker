@@ -1,10 +1,10 @@
 import { useMemo, useState } from 'react';
-import { Area, AreaChart, Bar, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ComposedChart, Legend, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, spendByWeekday, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -68,6 +68,11 @@ export default function Reports() {
     () => netWorthHistory(data, lastNMonths(month, period)).map((p) => ({ label: monthShort(p.month), 'Net varlık': p.kurus })),
     [data, month, period]
   );
+  const weekdays = useMemo(
+    () => spendByWeekday(data.transactions, lastNMonths(month, period), today).map((w) => ({ label: WEEKDAY_SHORT[w.weekday], "Günlük ortalama": w.average })),
+    [data.transactions, month, period, today]
+  );
+  const peakDay = weekdays.reduce((best, w) => (w["Günlük ortalama"] > best["Günlük ortalama"] ? w : best), weekdays[0]);
   const worthChange = worth.length > 1 ? worth[worth.length - 1]['Net varlık'] - worth[0]['Net varlık'] : 0;
   const chart = view.series.map((s) => ({ label: monthShort(s.month), Gelir: s.income, Gider: s.expense, 'Net birikim': s.net }));
   const empty = view.total === 0 && view.series.every((s) => s.income === 0);
@@ -139,6 +144,26 @@ export default function Reports() {
               Dönem boyunca <span className={worthChange >= 0 ? 'text-income' : 'text-expense'}>{worthChange >= 0 ? '+' : '−'}{formatKurus(Math.abs(worthChange))}</span>
             </p>
             <p className="mt-1 text-xs text-muted">Ay sonu bakiyeleri, Ayarlar’daki güncel kurlarla hesaplanır.</p>
+          </Card>
+
+          <Card aria-labelledby="rp-weekday">
+            <CardHeader id="rp-weekday" title="Haftanın Günlerine Göre Harcama" />
+            <div role="img" aria-label="Haftanın günlerine göre ortalama günlük gider grafiği" className="h-[220px] min-w-0">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={weekdays} margin={{ top: 4, right: 8, left: 0, bottom: 0 }}>
+                  <CartesianGrid vertical={false} stroke="var(--border)" />
+                  <XAxis dataKey="label" tickLine={false} axisLine={false} tick={AXIS_TICK} interval={0} />
+                  <YAxis tickFormatter={formatCompactKurus} tickLine={false} axisLine={false} width={64} tick={AXIS_TICK} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: "var(--subtle)" }} />
+                  <Bar dataKey="Günlük ortalama" fill="var(--expense)" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+            {peakDay["Günlük ortalama"] > 0 && (
+              <p className="mt-2 text-sm text-muted">
+                En pahalı gün <span className="font-medium text-[var(--text)]">{peakDay.label}</span>: ortalama <span className="tnum font-medium text-[var(--text)]">{formatKurus(peakDay["Günlük ortalama"])}</span>.
+              </p>
+            )}
           </Card>
 
           <Card aria-labelledby="rp-cat">

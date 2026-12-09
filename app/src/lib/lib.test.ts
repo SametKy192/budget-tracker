@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatKurus, parseToKurus } from './money.ts';
 import { relativeDay, shiftMonth, daysInMonth, lastNMonths } from './date.ts';
-import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, summarize } from './calc.ts';
+import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, spendByWeekday, summarize } from './calc.ts';
 import type { Transaction } from '../data/types.ts';
 
 const tx = (over: Partial<Transaction>): Transaction => ({
@@ -78,4 +78,23 @@ test('goal completion estimate', () => {
   assert.ok(est && est > '2027-05-01' && est < '2027-07-01', String(est));
   assert.equal(estimateCompletion({ ...goal, savedKurus: 0 }, '2026-12-05'), null);
   assert.equal(estimateCompletion({ ...goal, savedKurus: 1000 }, '2026-12-05'), '2026-12-05');
+});
+
+test('spend by weekday groups expenses and averages over occurrences', () => {
+  // 2026-12-07 is a Monday, 2026-12-13 a Sunday.
+  const txs = [
+    tx({ date: '2026-12-07', amountKurus: 1000 }),
+    tx({ date: '2026-12-14', amountKurus: 500 }),
+    tx({ date: '2026-12-13', amountKurus: 300 }),
+    tx({ date: '2026-12-13', amountKurus: 900, type: 'income' }),
+  ];
+  const rows = spendByWeekday(txs, ['2026-12'], '2026-12-31');
+  assert.equal(rows.length, 7);
+  assert.equal(rows[0].total, 1500);
+  assert.equal(rows[0].count, 2);
+  assert.equal(rows[6].total, 300, 'income is ignored');
+  // December 2026 has 4 Mondays (7, 14, 21, 28).
+  assert.equal(rows[0].average, 375);
+  // Only days up to the 10th count: Mondays = 1 (the 7th).
+  assert.equal(spendByWeekday(txs, ['2026-12'], '2026-12-10')[0].average, 1500);
 });

@@ -127,3 +127,41 @@ export function estimateCompletion(goal: { targetKurus: number; savedKurus: numb
   if (perDay <= 0) return null;
   return addDays(today, Math.ceil((goal.targetKurus - goal.savedKurus) / perDay));
 }
+
+export const WEEKDAY_SHORT = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'] as const;
+
+export interface WeekdaySpend {
+  /** 0 = Monday ... 6 = Sunday. */
+  weekday: number;
+  total: number;
+  count: number;
+  /** Total divided by how many times that weekday occurs in the range (spend on an average such day). */
+  average: number;
+}
+
+/** Expense per weekday for the months in `months`; the average counts days up to `lastDate` (inclusive). */
+export function spendByWeekday(txs: Transaction[], months: string[], lastDate = todayStr()): WeekdaySpend[] {
+  const inRange = new Set(months);
+  const total = Array<number>(7).fill(0);
+  const count = Array<number>(7).fill(0);
+  for (const t of txs) {
+    if (t.type !== 'expense' || !inRange.has(monthOf(t.date))) continue;
+    const wd = (parseDate(t.date).getDay() + 6) % 7;
+    total[wd] += t.amountKurus;
+    count[wd] += 1;
+  }
+
+  const occurrences = Array<number>(7).fill(0);
+  for (const m of months) {
+    for (let d = 1; d <= daysInMonth(m); d++) {
+      const date = `${m}-${String(d).padStart(2, '0')}`;
+      if (date <= lastDate) occurrences[(parseDate(date).getDay() + 6) % 7] += 1;
+    }
+  }
+  return total.map((sum, weekday) => ({
+    weekday,
+    total: sum,
+    count: count[weekday],
+    average: occurrences[weekday] > 0 ? Math.round(sum / occurrences[weekday]) : 0,
+  }));
+}
