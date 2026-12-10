@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, savingsRate, spendByWeekday, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -72,6 +72,7 @@ export default function Reports() {
     () => spendByWeekday(data.transactions, lastNMonths(month, period), today).map((w) => ({ label: WEEKDAY_SHORT[w.weekday], "Günlük ortalama": w.average })),
     [data.transactions, month, period, today]
   );
+  const biggestFive = useMemo(() => topExpenses(data.transactions, lastNMonths(month, period), 5), [data.transactions, month, period]);
   const peakDay = weekdays.reduce((best, w) => (w["Günlük ortalama"] > best["Günlük ortalama"] ? w : best), weekdays[0]);
   const worthChange = worth.length > 1 ? worth[worth.length - 1]['Net varlık'] - worth[0]['Net varlık'] : 0;
   const chart = view.series.map((s) => ({ label: monthShort(s.month), Gelir: s.income, Gider: s.expense, 'Net birikim': s.net }));
@@ -170,6 +171,21 @@ export default function Reports() {
                 En pahalı gün <span className="font-medium text-[var(--text)]">{peakDay.label}</span>: ortalama <span className="tnum font-medium text-[var(--text)]">{formatKurus(peakDay["Günlük ortalama"])}</span>.
               </p>
             )}
+          </Card>
+
+          <Card aria-labelledby="rp-top">
+            <CardHeader id="rp-top" title="En Büyük Harcamalar" />
+            <ol className="divide-y divide-line">
+              {biggestFive.map((t) => (
+                <li key={t.id} className="flex min-h-12 items-center justify-between gap-3 py-2 text-sm">
+                  <div className="min-w-0">
+                    <CategoryLabel category={cats.get(t.categoryId)} />
+                    <p className="truncate text-xs text-muted">{longDate(t.date)}{t.note ? ` · ${t.note}` : ''}</p>
+                  </div>
+                  <span className="tnum shrink-0 font-medium text-expense">{formatKurus(t.amountKurus)}</span>
+                </li>
+              ))}
+            </ol>
           </Card>
 
           <Card aria-labelledby="rp-cat">

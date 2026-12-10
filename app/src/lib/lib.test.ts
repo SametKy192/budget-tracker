@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatKurus, parseToKurus } from './money.ts';
 import { relativeDay, shiftMonth, daysInMonth, lastNMonths } from './date.ts';
-import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, monthlyNeed, savingsRate, spendByWeekday, summarize } from './calc.ts';
+import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, monthlyNeed, savingsRate, spendByWeekday, summarize, topExpenses } from './calc.ts';
 import type { Transaction } from '../data/types.ts';
 
 const tx = (over: Partial<Transaction>): Transaction => ({
@@ -114,4 +114,16 @@ test('savingsRate is the share of income kept, null without income', () => {
   assert.equal(savingsRate([{ income: 100_000, expense: 70_000 }, { income: 100_000, expense: 90_000 }]), 20);
   assert.equal(savingsRate([{ income: 100_000, expense: 120_000 }]), -20);
   assert.equal(savingsRate([{ income: 0, expense: 5_000 }]), null);
+});
+
+test('topExpenses ranks the largest expenses of the period, ignoring income and other months', () => {
+  const txs = [
+    tx({ id: 'a', amountKurus: 500, date: '2026-12-02' }),
+    tx({ id: 'b', amountKurus: 900, date: '2026-11-20' }),
+    tx({ id: 'c', amountKurus: 900, date: '2026-12-05' }),
+    tx({ id: 'd', type: 'income', amountKurus: 9_999, date: '2026-12-01' }),
+    tx({ id: 'e', amountKurus: 7_000, date: '2026-05-01' }),
+  ];
+  assert.deepEqual(topExpenses(txs, ['2026-11', '2026-12'], 2).map((t) => t.id), ['c', 'b']);
+  assert.equal(topExpenses(txs, ['2026-11', '2026-12']).length, 3);
 });

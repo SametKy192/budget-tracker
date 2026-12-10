@@ -192,3 +192,12 @@ export function savingsRate(points: Pick<TrendPoint, 'income' | 'expense'>[]): n
   const expense = points.reduce((s, p) => s + p.expense, 0);
   return Math.round(((income - expense) / income) * 100);
 }
+
+/** The `limit` largest expenses in the given months; ties go to the more recent one. */
+export function topExpenses(txs: Transaction[], months: string[], limit = 5): Transaction[] {
+  const inPeriod = new Set(months);
+  return txs
+    .filter((t) => t.type === 'expense' && inPeriod.has(monthOf(t.date)))
+    .sort((a, b) => b.amountKurus - a.amountKurus || b.date.localeCompare(a.date))
+    .slice(0, limit);
+}
