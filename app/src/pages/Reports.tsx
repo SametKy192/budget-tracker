@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, spendByWeekday, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, savingsRate, spendByWeekday, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -75,6 +75,7 @@ export default function Reports() {
   const peakDay = weekdays.reduce((best, w) => (w["Günlük ortalama"] > best["Günlük ortalama"] ? w : best), weekdays[0]);
   const worthChange = worth.length > 1 ? worth[worth.length - 1]['Net varlık'] - worth[0]['Net varlık'] : 0;
   const chart = view.series.map((s) => ({ label: monthShort(s.month), Gelir: s.income, Gider: s.expense, 'Net birikim': s.net }));
+  const rate = savingsRate(view.series);
   const empty = view.total === 0 && view.series.every((s) => s.income === 0);
 
   return (
@@ -125,6 +126,11 @@ export default function Reports() {
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
+            {rate !== null && (
+              <p className="mt-2 text-sm text-muted">
+                Dönem boyunca gelirinizin <span className={cx('tnum font-medium', rate >= 0 ? 'text-income' : 'text-expense')}>%{Math.abs(rate)}</span>{rate >= 0 ? '’ini biriktirdiniz.' : '’ini aşan harcama yaptınız.'}
+              </p>
+            )}
           </Card>
 
           <Card aria-labelledby="rp-worth">

@@ -184,3 +184,11 @@ export function monthlyNeed(goal: { targetKurus: number; savedKurus: number; tar
   const months = Math.max(1, Math.ceil(daysLeft / 30.44));
   return { perMonthKurus: Math.ceil(remaining / months), months, overdue: false };
 }
+
+/** Share of income kept over a set of months, in whole percent. null when there was no income. */
+export function savingsRate(points: Pick<TrendPoint, 'income' | 'expense'>[]): number | null {
+  const income = points.reduce((s, p) => s + p.income, 0);
+  if (income <= 0) return null;
+  const expense = points.reduce((s, p) => s + p.expense, 0);
+  return Math.round(((income - expense) / income) * 100);
+}

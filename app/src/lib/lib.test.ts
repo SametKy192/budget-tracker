@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { formatKurus, parseToKurus } from './money.ts';
 import { relativeDay, shiftMonth, daysInMonth, lastNMonths } from './date.ts';
-import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, monthlyNeed, spendByWeekday, summarize } from './calc.ts';
+import { budgetOverview, budgetStatus, changePct, dailyLimit, expenseByCategory, monthlyNeed, savingsRate, spendByWeekday, summarize } from './calc.ts';
 import type { Transaction } from '../data/types.ts';
 
 const tx = (over: Partial<Transaction>): Transaction => ({
@@ -108,4 +108,10 @@ test('monthly need spreads the remainder over the months left', () => {
   assert.equal(monthlyNeed({ ...goal, targetDate: '2026-12-10' }, '2026-12-05')?.months, 1);
   // Past the date: everything that is left is due now.
   assert.deepEqual(monthlyNeed({ ...goal, savedKurus: 20_000, targetDate: '2026-11-01' }, '2026-12-05'), { perMonthKurus: 100_000, months: 1, overdue: true });
+});
+
+test('savingsRate is the share of income kept, null without income', () => {
+  assert.equal(savingsRate([{ income: 100_000, expense: 70_000 }, { income: 100_000, expense: 90_000 }]), 20);
+  assert.equal(savingsRate([{ income: 100_000, expense: 120_000 }]), -20);
+  assert.equal(savingsRate([{ income: 0, expense: 5_000 }]), null);
 });
