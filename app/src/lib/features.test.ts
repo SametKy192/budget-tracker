@@ -4,6 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
+import { overLimitCategories } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -192,4 +193,10 @@ test('net worth history only counts what happened up to each month end', () => {
   const txs = [tx('2026-10-15', 200, 'market', { type: 'income' }), tx('2026-11-03', 300)];
   const history = netWorthHistory({ accounts: [acc], transactions: txs, transfers: [], settings }, ['2026-09', '2026-10', '2026-11']);
   assert.deepEqual(history.map((h) => h.kurus), [tl(1000), tl(1200), tl(900)]);
+});
+
+test('only categories past their limit are reported as over budget', () => {
+  const spent = new Map([['market', 500], ['kira', 300], ['giyim', 50]]);
+  const limits = new Map([['market', 400], ['kira', 300], ['giyim', 0], ['yakit', 100]]);
+  assert.deepEqual(overLimitCategories(spent, limits), ['market']);
 });

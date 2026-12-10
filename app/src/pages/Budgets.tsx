@@ -3,7 +3,7 @@ import { Copy, Pencil, Plus } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import type { Category } from '../data/types.ts';
-import { STATUS_LABEL, budgetOverview, budgetStatus, summarize, type BudgetStatus } from '../lib/calc.ts';
+import { STATUS_LABEL, budgetOverview, budgetStatus, overLimitCategories, summarize, type BudgetStatus } from '../lib/calc.ts';
 import { monthLabel, monthOf, shiftMonth } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, ProgressBar, cx } from '../components/ui/primitives.tsx';
@@ -33,6 +33,7 @@ export default function Budgets() {
   const limitOf = (id: string): number => data.budgets.find((b) => b.month === month && b.categoryId === id)?.limitKurus ?? 0;
   const totalSpent = summarize(data.transactions, month).expense;
   const overview = budgetOverview(data.budgets, month, totalSpent, data.settings.defaultBudgetKurus);
+  const overNames = overLimitCategories(spentBy, new Map(expenseCats.map((c) => [c.id, limitOf(c.id)]))).map((id) => expenseCats.find((c) => c.id === id)?.name ?? id);
   const prev = shiftMonth(month, -1);
   const hasOwn = data.budgets.some((b) => b.month === month);
 
@@ -48,6 +49,12 @@ export default function Budgets() {
         <Card aria-label="Harcanan"><p className="text-sm text-muted">Harcanan</p><p className="tnum mt-2 text-[28px] font-bold leading-tight text-expense">{formatKurus(overview.spent)}</p></Card>
         <Card aria-label="Kalan"><p className="text-sm text-muted">{overview.remaining < 0 ? 'Aşılan' : 'Kalan'}</p><p className={cx('tnum mt-2 text-[28px] font-bold leading-tight', overview.remaining < 0 && 'text-expense')}>{formatKurus(Math.abs(overview.remaining))}</p></Card>
       </div>
+
+      {overNames.length > 0 && (
+        <p role="status" className="rounded-lg border border-expense/30 px-4 py-3 text-sm text-expense">
+          {overNames.length} kategoride limit aşıldı: {overNames.join(', ')}.
+        </p>
+      )}
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p className="text-muted">{hasOwn ? 'Kategori limitlerini düzenlemek için karttaki düğmeyi kullanın.' : 'Bu ay için kategori limiti belirlenmemiş. Varsayılan bütçe kullanılıyor.'}</p>

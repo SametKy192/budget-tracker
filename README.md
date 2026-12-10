@@ -20,7 +20,7 @@ A Turkish-language personal finance web app. Your data stays in your browser; no
 - **Hızlı giriş:** banka ekstresi (CSV) içe aktarma, açıklamadan otomatik kategori, sık kullanılan işlemler tek dokunuşla
 - **Hesaplar:** nakit, banka, kart ve birikim hesapları, hesaplar arası transfer, USD / EUR hesapları (kurlar elle girilir), toplam varlık
 - **İşlemler:** arama, tür / kategori / ödeme yöntemi / tarih aralığı filtresi, sıralama, sayfalama, çoklu silme, CSV indirme, “Geri al”
-- **Bütçeler:** kategori bazlı limitler, durum etiketleri (Yolunda / Sınıra yakın / Aşıldı), geçen ayın bütçesini kopyalama
+- **Bütçeler:** kategori bazlı limitler, durum etiketleri (Yolunda / Sınıra yakın / Aşıldı), limit aşılan kategorileri özetleyen uyarı, geçen ayın bütçesini kopyalama
 - **Raporlar:** 3 / 6 / 12 aylık trend, net birikim çizgisi, net varlık geçmişi, en büyük harcamalar, kategori karşılaştırması, öne çıkanlar
 - **Hedefler:** birikim hedefleri, para ekleme, tahmini tamamlanma tarihi
 - **Ayarlar:** açık / koyu tema, varsayılan bütçe, kategori yönetimi, JSON yedek alma ve geri yükleme, demo veri

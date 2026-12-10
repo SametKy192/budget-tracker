@@ -201,3 +201,10 @@ export function topExpenses(txs: Transaction[], months: string[], limit = 5): Tr
     .sort((a, b) => b.amountKurus - a.amountKurus || b.date.localeCompare(a.date))
     .slice(0, limit);
 }
+
+/** Categories whose spending went past their limit. Categories without a limit are ignored. */
+export function overLimitCategories(spentBy: Map<string, number>, limits: Map<string, number>): string[] {
+  const out: string[] = [];
+  for (const [id, limit] of limits) if (limit > 0 && (spentBy.get(id) ?? 0) > limit) out.push(id);
+  return out;
+}
