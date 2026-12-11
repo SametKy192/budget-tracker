@@ -185,6 +185,17 @@ export function monthlyNeed(goal: { targetKurus: number; savedKurus: number; tar
   return { perMonthKurus: Math.ceil(remaining / months), months, overdue: false };
 }
 
+/** Overall progress across savings goals: completed count and whole-percent of the combined target saved. */
+export function goalsProgress(goals: { targetKurus: number; savedKurus: number }[]): { done: number; percent: number } {
+  const target = goals.reduce((s, g) => s + g.targetKurus, 0);
+  // Cap each goal at its target so one overfunded goal cannot hide the others.
+  const saved = goals.reduce((s, g) => s + Math.min(g.savedKurus, g.targetKurus), 0);
+  return {
+    done: goals.filter((g) => g.targetKurus > 0 && g.savedKurus >= g.targetKurus).length,
+    percent: target > 0 ? Math.round((saved / target) * 100) : 0
+  };
+}
+
 /** Share of income kept over a set of months, in whole percent. null when there was no income. */
 export function savingsRate(points: Pick<TrendPoint, 'income' | 'expense'>[]): number | null {
   const income = points.reduce((s, p) => s + p.income, 0);

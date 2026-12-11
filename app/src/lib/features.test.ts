@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { overLimitCategories } from './calc.ts';
+import { goalsProgress, overLimitCategories } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -199,4 +199,10 @@ test('only categories past their limit are reported as over budget', () => {
   const spent = new Map([['market', 500], ['kira', 300], ['giyim', 50]]);
   const limits = new Map([['market', 400], ['kira', 300], ['giyim', 0], ['yakit', 100]]);
   assert.deepEqual(overLimitCategories(spent, limits), ['market']);
+});
+
+test('goals progress caps overfunded goals and counts completed ones', () => {
+  const goals = [{ targetKurus: 1000, savedKurus: 1500 }, { targetKurus: 1000, savedKurus: 500 }];
+  assert.deepEqual(goalsProgress(goals), { done: 1, percent: 75 });
+  assert.deepEqual(goalsProgress([]), { done: 0, percent: 0 });
 });
