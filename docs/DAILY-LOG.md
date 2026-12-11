@@ -1,3 +1,11 @@
+## 2026-12-11
+
+**Yapıldı:** Hedefler sayfasının üst satırına tüm hedeflerin genel ilerleme yüzdesi ve tamamlanan hedef sayısı eklendi (README güncellendi).
+**Commit:** f2938f7 Goals: show overall progress across all savings goals
+**Geçen doğrulama:** npm ci, npm test (41/41, yeni goalsProgress testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (özet satırının görünümü).
+**Sıradaki öneri:** Bütçe aşım geçmişi veya hedef kartında kalan gün sayısı.
+
 ## 2026-12-10 (ikinci dilim)
 
 **Yapıldı:** Bütçeler sayfasına, limiti aşan kategorileri adlarıyla sayan uyarı satırı eklendi (README güncellendi).
