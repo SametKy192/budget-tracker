@@ -1,3 +1,11 @@
+## 2026-12-12
+
+**Yapıldı:** Hedef kartlarına "Kalan süre" satırı eklendi (hedef tarihine kaç gün kaldı; geçtiyse kaç gün geçti). README güncellendi.
+**Commit:** Goals: show days left until each goal's target date
+**Geçen doğrulama:** npm ci, npm test (42/42, yeni daysUntil testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Bütçe aşım geçmişi (aylara göre aşan kategori sayısı).
+
 ## 2026-12-11
 
 **Yapıldı:** Hedefler sayfasının üst satırına tüm hedeflerin genel ilerleme yüzdesi ve tamamlanan hedef sayısı eklendi (README güncellendi).
