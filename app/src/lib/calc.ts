@@ -219,3 +219,12 @@ export function overLimitCategories(spentBy: Map<string, number>, limits: Map<st
   for (const [id, limit] of limits) if (limit > 0 && (spentBy.get(id) ?? 0) > limit) out.push(id);
   return out;
 }
+
+/** Whole days from `today` to `target` (both YYYY-MM-DD); negative once the date has passed. */
+export function daysUntil(target: string, today: string): number {
+  const ms = (d: string) => {
+    const [y, m, day] = d.split('-').map(Number);
+    return Date.UTC(y, m - 1, day);
+  };
+  return Math.round((ms(target) - ms(today)) / 86_400_000);
+}

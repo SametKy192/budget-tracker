@@ -3,7 +3,7 @@ import { Pencil, PiggyBank, Plus, Target, Trash2 } from 'lucide-react';
 import type { Goal } from '../data/types.ts';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
-import { estimateCompletion, goalsProgress, monthlyNeed } from '../lib/calc.ts';
+import { daysUntil, estimateCompletion, goalsProgress, monthlyNeed } from '../lib/calc.ts';
 import { longDate, shortDate, todayStr } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, EmptyState, IconButton, ProgressBar } from '../components/ui/primitives.tsx';
@@ -14,6 +14,7 @@ function GoalCard({ goal, onAdd, onEdit, onDelete }: { goal: Goal; onAdd: () => 
   const done = goal.savedKurus >= goal.targetKurus;
   const estimate = estimateCompletion(goal);
   const need = monthlyNeed(goal);
+  const daysLeft = daysUntil(goal.targetDate, todayStr());
   const late = !done && estimate !== null && estimate > goal.targetDate;
   return (
     <Card className="flex flex-col gap-4" aria-label={goal.name}>
@@ -29,6 +30,12 @@ function GoalCard({ goal, onAdd, onEdit, onDelete }: { goal: Goal; onAdd: () => 
       <dl className="flex flex-col gap-2 text-sm">
         <div className="flex justify-between gap-3"><dt className="text-muted">Kalan</dt><dd className="tnum font-medium">{formatKurus(Math.max(0, goal.targetKurus - goal.savedKurus))}</dd></div>
         <div className="flex justify-between gap-3"><dt className="text-muted">Hedef tarih</dt><dd className="font-medium">{shortDate(goal.targetDate)}</dd></div>
+        {!done && (
+          <div className="flex justify-between gap-3">
+            <dt className="text-muted">Kalan süre</dt>
+            <dd className={daysLeft < 0 ? 'tnum font-medium text-expense' : 'tnum font-medium'}>{daysLeft < 0 ? `${-daysLeft} gün geçti` : daysLeft === 0 ? 'Bugün' : `${daysLeft} gün`}</dd>
+          </div>
+        )}
         {need && (
           <div className="flex justify-between gap-3">
             <dt className="text-muted">{need.overdue ? 'Hedef tarihi geçti' : 'Aylık gereken'}</dt>

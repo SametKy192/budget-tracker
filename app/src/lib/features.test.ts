@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { goalsProgress, overLimitCategories } from './calc.ts';
+import { daysUntil, goalsProgress, overLimitCategories } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -205,4 +205,11 @@ test('goals progress caps overfunded goals and counts completed ones', () => {
   const goals = [{ targetKurus: 1000, savedKurus: 1500 }, { targetKurus: 1000, savedKurus: 500 }];
   assert.deepEqual(goalsProgress(goals), { done: 1, percent: 75 });
   assert.deepEqual(goalsProgress([]), { done: 0, percent: 0 });
+});
+
+test('daysUntil counts whole days across month ends and goes negative when past', () => {
+  assert.equal(daysUntil('2026-12-31', '2026-12-12'), 19);
+  assert.equal(daysUntil('2027-01-01', '2026-12-31'), 1);
+  assert.equal(daysUntil('2026-12-12', '2026-12-12'), 0);
+  assert.equal(daysUntil('2026-12-10', '2026-12-12'), -2);
 });
