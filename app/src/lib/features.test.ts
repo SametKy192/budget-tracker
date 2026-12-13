@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { daysUntil, goalsProgress, overLimitCategories } from './calc.ts';
+import { daysUntil, goalsProgress, overLimitCategories, overLimitHistory } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -199,6 +199,18 @@ test('only categories past their limit are reported as over budget', () => {
   const spent = new Map([['market', 500], ['kira', 300], ['giyim', 50]]);
   const limits = new Map([['market', 400], ['kira', 300], ['giyim', 0], ['yakit', 100]]);
   assert.deepEqual(overLimitCategories(spent, limits), ['market']);
+});
+
+test('over-limit history counts exceeded categories per month', () => {
+  const txs = [tx('2026-10-05', 500), tx('2026-10-06', 50, 'kira'), tx('2026-11-05', 100)];
+  const budgets = [
+    { month: '2026-10', categoryId: 'market', limitKurus: tl(400) },
+    { month: '2026-10', categoryId: 'kira', limitKurus: tl(100) },
+    { month: '2026-11', categoryId: 'market', limitKurus: tl(400) },
+  ];
+  assert.deepEqual(overLimitHistory(txs, budgets, ['2026-10', '2026-11', '2026-12']), [
+    { month: '2026-10', count: 1 }, { month: '2026-11', count: 0 }, { month: '2026-12', count: 0 },
+  ]);
 });
 
 test('goals progress caps overfunded goals and counts completed ones', () => {

@@ -220,6 +220,16 @@ export function overLimitCategories(spentBy: Map<string, number>, limits: Map<st
   return out;
 }
 
+/** For each month, how many expense categories spent past their limit that month. */
+export function overLimitHistory(txs: Transaction[], budgets: Budget[], months: string[]): { month: string; count: number }[] {
+  return months.map((month) => {
+    const spentBy = new Map<string, number>();
+    for (const t of txs) if (t.type === 'expense' && monthOf(t.date) === month) spentBy.set(t.categoryId, (spentBy.get(t.categoryId) ?? 0) + t.amountKurus);
+    const limits = new Map(budgets.filter((b) => b.month === month).map((b) => [b.categoryId, b.limitKurus]));
+    return { month, count: overLimitCategories(spentBy, limits).length };
+  });
+}
+
 /** Whole days from `today` to `target` (both YYYY-MM-DD); negative once the date has passed. */
 export function daysUntil(target: string, today: string): number {
   const ms = (d: string) => {

@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, overLimitHistory, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -73,6 +73,7 @@ export default function Reports() {
     [data.transactions, month, period, today]
   );
   const biggestFive = useMemo(() => topExpenses(data.transactions, lastNMonths(month, period), 5), [data.transactions, month, period]);
+  const overHistory = useMemo(() => overLimitHistory(data.transactions, data.budgets, lastNMonths(month, period)).reverse(), [data.transactions, data.budgets, month, period]);
   const peakDay = weekdays.reduce((best, w) => (w["Günlük ortalama"] > best["Günlük ortalama"] ? w : best), weekdays[0]);
   const worthChange = worth.length > 1 ? worth[worth.length - 1]['Net varlık'] - worth[0]['Net varlık'] : 0;
   const chart = view.series.map((s) => ({ label: monthShort(s.month), Gelir: s.income, Gider: s.expense, 'Net birikim': s.net }));
@@ -186,6 +187,18 @@ export default function Reports() {
                 </li>
               ))}
             </ol>
+          </Card>
+
+          <Card aria-labelledby="rp-over">
+            <CardHeader id="rp-over" title="Bütçe Aşım Geçmişi" />
+            <ul className="divide-y divide-line">
+              {overHistory.map((h) => (
+                <li key={h.month} className="flex min-h-12 items-center justify-between gap-3 py-2 text-sm">
+                  <span>{monthShort(h.month)}</span>
+                  <span className={cx('tnum font-medium', h.count > 0 ? 'text-expense' : 'text-muted')}>{h.count > 0 ? `${h.count} kategori aşıldı` : 'Aşım yok'}</span>
+                </li>
+              ))}
+            </ul>
           </Card>
 
           <Card aria-labelledby="rp-cat">
