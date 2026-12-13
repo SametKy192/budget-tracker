@@ -1,3 +1,11 @@
+## 2026-12-13
+
+**Yapıldı:** Raporlar sayfasına "Bütçe Aşım Geçmişi" kartı eklendi: seçili dönemde her ay kaç kategori limitini aştı. README güncellendi.
+**Commit:** Reports: show how many budget categories went over limit each month
+**Geçen doğrulama:** npm ci, npm test (43/43, yeni overLimitHistory testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (kartın görünümü).
+**Sıradaki öneri:** Bütçeler sayfasında geçen aya göre harcama değişimi veya hedef kartına düzenleme kısayolu.
+
 ## 2026-12-12
 
 **Yapıldı:** Hedef kartlarına "Kalan süre" satırı eklendi (hedef tarihine kaç gün kaldı; geçtiyse kaç gün geçti). README güncellendi.
