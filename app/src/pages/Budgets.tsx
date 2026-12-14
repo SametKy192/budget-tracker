@@ -3,7 +3,7 @@ import { Copy, Pencil, Plus } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import type { Category } from '../data/types.ts';
-import { STATUS_LABEL, budgetOverview, budgetStatus, overLimitCategories, summarize, type BudgetStatus } from '../lib/calc.ts';
+import { STATUS_LABEL, budgetOverview, budgetStatus, changeLabel, overLimitCategories, summarize, type BudgetStatus } from '../lib/calc.ts';
 import { monthLabel, monthOf, shiftMonth } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, ProgressBar, cx } from '../components/ui/primitives.tsx';
@@ -29,6 +29,15 @@ export default function Budgets() {
     }
     return m;
   }, [data.transactions, month]);
+
+  const prevMonth = shiftMonth(month, -1);
+  const prevSpentBy = useMemo(() => {
+    const m = new Map<string, number>();
+    for (const t of data.transactions) {
+      if (t.type === 'expense' && monthOf(t.date) === prevMonth) m.set(t.categoryId, (m.get(t.categoryId) ?? 0) + t.amountKurus);
+    }
+    return m;
+  }, [data.transactions, prevMonth]);
 
   const limitOf = (id: string): number => data.budgets.find((b) => b.month === month && b.categoryId === id)?.limitKurus ?? 0;
   const totalSpent = summarize(data.transactions, month).expense;
@@ -82,6 +91,7 @@ export default function Budgets() {
                 <div><dt className="text-muted">{limit > 0 && spent > limit ? 'Aşılan' : 'Kalan'}</dt><dd className={cx('tnum mt-1 text-sm font-semibold', status === 'over' && 'text-expense')}>{limit > 0 ? formatKurus(Math.abs(limit - spent)) : '—'}</dd></div>
               </dl>
               <ProgressBar value={ratio} tone={status ? BAR[status] : 'primary'} label={`${c.name} bütçe kullanımı`} />
+              {(spent > 0 || prevSpentBy.has(c.id)) && <p className="text-xs text-muted">{changeLabel(spent, prevSpentBy.get(c.id) ?? 0)}</p>}
               <Button className="mt-auto self-start" icon={limit > 0 ? Pencil : Plus} onClick={() => setEditing(c)}>{limit > 0 ? 'Limiti düzenle' : 'Limit belirle'}</Button>
             </Card>
           );

@@ -27,6 +27,14 @@ export function changePct(current: number, previous: number): number | null {
   return Math.round(((current - previous) / previous) * 100);
 }
 
+/** Short Turkish label for a month-over-month spending change, e.g. "Geçen aya göre +%12". */
+export function changeLabel(current: number, previous: number): string {
+  const pct = changePct(current, previous);
+  if (pct === null) return 'Geçen ay harcama yoktu';
+  if (pct === 0) return 'Geçen ayla aynı';
+  return `Geçen aya göre ${pct > 0 ? '+' : '-'}%${Math.abs(pct)}`;
+}
+
 export interface TrendPoint {
   month: string;
   income: number;

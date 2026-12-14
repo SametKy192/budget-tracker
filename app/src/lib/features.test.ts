@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { daysUntil, goalsProgress, overLimitCategories, overLimitHistory } from './calc.ts';
+import { changeLabel, daysUntil, goalsProgress, overLimitCategories, overLimitHistory } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -224,4 +224,11 @@ test('daysUntil counts whole days across month ends and goes negative when past'
   assert.equal(daysUntil('2027-01-01', '2026-12-31'), 1);
   assert.equal(daysUntil('2026-12-12', '2026-12-12'), 0);
   assert.equal(daysUntil('2026-12-10', '2026-12-12'), -2);
+});
+
+test('changeLabel describes month-over-month spending in Turkish', () => {
+  assert.equal(changeLabel(112, 100), 'Geçen aya göre +%12');
+  assert.equal(changeLabel(80, 100), 'Geçen aya göre -%20');
+  assert.equal(changeLabel(100, 100), 'Geçen ayla aynı');
+  assert.equal(changeLabel(50, 0), 'Geçen ay harcama yoktu');
 });
