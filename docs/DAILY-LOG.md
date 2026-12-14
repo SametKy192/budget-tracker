@@ -1,3 +1,11 @@
+## 2026-12-14
+
+**Yapıldı:** Bütçeler sayfasında her kategori kartına "Geçen aya göre +%12" gibi harcama değişimi satırı eklendi. README güncellendi.
+**Commit:** Budgets: show spending change vs last month on each category card
+**Geçen doğrulama:** npm ci, npm test (44/44, yeni changeLabel testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Hedef kartına düzenleme kısayolu veya raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-13
 
 **Yapıldı:** Raporlar sayfasına "Bütçe Aşım Geçmişi" kartı eklendi: seçili dönemde her ay kaç kategori limitini aştı. README güncellendi.
