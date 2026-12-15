@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { changeLabel, daysUntil, goalsProgress, overLimitCategories, overLimitHistory } from './calc.ts';
+import { changeLabel, daysUntil, goalsProgress, overLimitCategories, overLimitHistory, totalMonthlyNeed } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -231,4 +231,14 @@ test('changeLabel describes month-over-month spending in Turkish', () => {
   assert.equal(changeLabel(80, 100), 'Geçen aya göre -%20');
   assert.equal(changeLabel(100, 100), 'Geçen ayla aynı');
   assert.equal(changeLabel(50, 0), 'Geçen ay harcama yoktu');
+});
+
+test('totalMonthlyNeed sums open goals and counts overdue ones separately', () => {
+  const goals = [
+    { targetKurus: 120_000, savedKurus: 0, targetDate: '2027-06-05' },
+    { targetKurus: 50_000, savedKurus: 10_000, targetDate: '2026-12-01' },
+    { targetKurus: 10_000, savedKurus: 10_000, targetDate: '2027-01-01' },
+  ];
+  assert.deepEqual(totalMonthlyNeed(goals, '2026-12-05'), { perMonthKurus: 20_000, overdueCount: 1 });
+  assert.deepEqual(totalMonthlyNeed([], '2026-12-05'), { perMonthKurus: 0, overdueCount: 0 });
 });

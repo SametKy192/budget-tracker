@@ -193,6 +193,19 @@ export function monthlyNeed(goal: { targetKurus: number; savedKurus: number; tar
   return { perMonthKurus: Math.ceil(remaining / months), months, overdue: false };
 }
 
+/** Total monthly saving needed to finish every open goal on time; overdue goals are counted separately. */
+export function totalMonthlyNeed(goals: { targetKurus: number; savedKurus: number; targetDate: string }[], today = todayStr()): { perMonthKurus: number; overdueCount: number } {
+  let perMonthKurus = 0;
+  let overdueCount = 0;
+  for (const g of goals) {
+    const need = monthlyNeed(g, today);
+    if (!need) continue;
+    if (need.overdue) overdueCount++;
+    else perMonthKurus += need.perMonthKurus;
+  }
+  return { perMonthKurus, overdueCount };
+}
+
 /** Overall progress across savings goals: completed count and whole-percent of the combined target saved. */
 export function goalsProgress(goals: { targetKurus: number; savedKurus: number }[]): { done: number; percent: number } {
   const target = goals.reduce((s, g) => s + g.targetKurus, 0);
