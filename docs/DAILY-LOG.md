@@ -1,3 +1,11 @@
+## 2026-12-15
+
+**Yapıldı:** Hedefler sayfasının üst satırına "aylık toplam gereken" tutarı eklendi (açık hedeflerin hepsini zamanında bitirmek için ayda ne kadar biriktirmek gerekir). README güncellendi.
+**Commit:** Goals: show total monthly saving needed across open goals
+**Geçen doğrulama:** npm ci, npm test (45/45, yeni totalMonthlyNeed testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-14
 
 **Yapıldı:** Bütçeler sayfasında her kategori kartına "Geçen aya göre +%12" gibi harcama değişimi satırı eklendi. README güncellendi.
