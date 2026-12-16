@@ -259,3 +259,8 @@ export function daysUntil(target: string, today: string): number {
   };
   return Math.round((ms(target) - ms(today)) / 86_400_000);
 }
+
+/** Average per month over a period of `months` months, rounded to whole kuruş. */
+export function monthlyAverage(totalKurus: number, months: number): number {
+  return months > 0 ? Math.round(totalKurus / months) : 0;
+}

@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, overLimitHistory, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, monthlyAverage, overLimitHistory, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -205,7 +205,7 @@ export default function Reports() {
             <CardHeader id="rp-cat" title="Kategori Karşılaştırma" />
             <div>
               <table className="w-full table-fixed text-sm">
-                <colgroup><col /><col className="w-[120px] sm:w-[140px]" /><col className="hidden w-[140px] sm:table-column" /><col className="w-[72px] sm:w-[96px]" /><col className="hidden w-[72px] md:table-column" /></colgroup>
+                <colgroup><col /><col className="w-[120px] sm:w-[140px]" /><col className="hidden w-[140px] sm:table-column" /><col className="w-[72px] sm:w-[96px]" /><col className="hidden w-[72px] md:table-column" /><col className="hidden w-[130px] lg:table-column" /></colgroup>
                 <thead>
                   <tr className="border-b border-line text-left text-xs text-muted">
                     <th scope="col" className="px-3 py-3 font-medium">Kategori</th>
@@ -213,6 +213,7 @@ export default function Reports() {
                     <th scope="col" className="hidden px-3 py-3 text-right font-medium sm:table-cell">Önceki dönem</th>
                     <th scope="col" className="px-3 py-3 text-right font-medium">Değişim</th>
                     <th scope="col" className="hidden px-3 py-3 text-right font-medium md:table-cell">Pay</th>
+                    <th scope="col" className="hidden px-3 py-3 text-right font-medium lg:table-cell">Aylık ort.</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -227,6 +228,7 @@ export default function Reports() {
                           {change === null ? '—' : `${change > 0 ? '+' : change < 0 ? '−' : ''}%${Math.abs(change)}`}
                         </td>
                         <td className="tnum hidden px-3 text-right text-muted md:table-cell">%{r.pct}</td>
+                        <td className="tnum hidden px-3 text-right text-muted lg:table-cell">{formatKurus(monthlyAverage(r.amount, period))}</td>
                       </tr>
                     );
                   })}

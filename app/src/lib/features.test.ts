@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { changeLabel, daysUntil, goalsProgress, overLimitCategories, overLimitHistory, totalMonthlyNeed } from './calc.ts';
+import { changeLabel, daysUntil, monthlyAverage, goalsProgress, overLimitCategories, overLimitHistory, totalMonthlyNeed } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -241,4 +241,10 @@ test('totalMonthlyNeed sums open goals and counts overdue ones separately', () =
   ];
   assert.deepEqual(totalMonthlyNeed(goals, '2026-12-05'), { perMonthKurus: 20_000, overdueCount: 1 });
   assert.deepEqual(totalMonthlyNeed([], '2026-12-05'), { perMonthKurus: 0, overdueCount: 0 });
+});
+
+test('monthlyAverage divides a period total by its month count', () => {
+  assert.equal(monthlyAverage(tl(300), 3), tl(100));
+  assert.equal(monthlyAverage(100, 3), 33);
+  assert.equal(monthlyAverage(500, 0), 0);
 });
