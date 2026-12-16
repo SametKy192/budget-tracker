@@ -1,3 +1,11 @@
+## 2026-12-16
+
+**Yapıldı:** Raporlar sayfasındaki Kategori Karşılaştırma tablosuna "Aylık ort." sütunu eklendi (seçili dönemde her kategoriye ayda ortalama ne kadar gitti; geniş ekranlarda görünür). README güncellendi.
+**Commit:** Reports: show monthly average per category in comparison table
+**Geçen doğrulama:** npm ci, npm test (46/46, yeni monthlyAverage testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (sütunun görünümü).
+**Sıradaki öneri:** Hedef kartına düzenleme kısayolu.
+
 ## 2026-12-15
 
 **Yapıldı:** Hedefler sayfasının üst satırına "aylık toplam gereken" tutarı eklendi (açık hedeflerin hepsini zamanında bitirmek için ayda ne kadar biriktirmek gerekir). README güncellendi.
