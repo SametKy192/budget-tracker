@@ -1,3 +1,11 @@
+## 2026-12-17
+
+**Yapıldı:** Hedefler sayfasına "En yakın hedef" satırı eklendi (hedef tarihi en yakın açık hedef ve kaç gün kaldığı). README güncellendi.
+**Commit:** Goals: show the nearest open goal deadline
+**Geçen doğrulama:** npm ci, npm test (47/47, yeni nextGoalDeadline testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü). Not: yerel main dalı geride kalmıştı, origin/main'e ileri sarılarak devam edildi.
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-16
 
 **Yapıldı:** Raporlar sayfasındaki Kategori Karşılaştırma tablosuna "Aylık ort." sütunu eklendi (seçili dönemde her kategoriye ayda ortalama ne kadar gitti; geniş ekranlarda görünür). README güncellendi.
