@@ -264,3 +264,13 @@ export function daysUntil(target: string, today: string): number {
 export function monthlyAverage(totalKurus: number, months: number): number {
   return months > 0 ? Math.round(totalKurus / months) : 0;
 }
+
+/** The unfinished goal whose target date comes first (ties keep list order). null when none is open. */
+export function nextGoalDeadline<G extends { targetKurus: number; savedKurus: number; targetDate: string }>(goals: G[]): G | null {
+  let next: G | null = null;
+  for (const g of goals) {
+    if (g.targetKurus <= 0 || g.savedKurus >= g.targetKurus) continue;
+    if (next === null || g.targetDate < next.targetDate) next = g;
+  }
+  return next;
+}

@@ -3,7 +3,7 @@ import { Pencil, PiggyBank, Plus, Target, Trash2 } from 'lucide-react';
 import type { Goal } from '../data/types.ts';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
-import { daysUntil, estimateCompletion, goalsProgress, monthlyNeed, totalMonthlyNeed } from '../lib/calc.ts';
+import { daysUntil, estimateCompletion, goalsProgress, monthlyNeed, nextGoalDeadline, totalMonthlyNeed } from '../lib/calc.ts';
 import { longDate, shortDate, todayStr } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, EmptyState, IconButton, ProgressBar } from '../components/ui/primitives.tsx';
@@ -66,6 +66,8 @@ export default function Goals() {
   const totalTarget = goals.reduce((s, g) => s + g.targetKurus, 0);
   const progress = goalsProgress(goals);
   const monthly = totalMonthlyNeed(goals);
+  const nextGoal = nextGoalDeadline(goals);
+  const nextDays = nextGoal ? daysUntil(nextGoal.targetDate, todayStr()) : 0;
 
   const remove = (g: Goal) => {
     const removed = store.deleteGoal(g.id);
@@ -79,6 +81,11 @@ export default function Goals() {
           {goals.length > 0 ? `${goals.length} hedef · toplam ${formatKurus(totalSaved)} / ${formatKurus(totalTarget)} (%${progress.percent}) · ${progress.done} tamamlandı${monthly.perMonthKurus > 0 ? ` · aylık toplam gereken ${formatKurus(monthly.perMonthKurus)}` : ''} · bugün ${longDate(todayStr())}` : 'Henüz bir hedefiniz yok.'}
         </p>
         <Button variant="primary" icon={Plus} onClick={() => setEditing('new')}>Yeni Hedef</Button>
+        {nextGoal && (
+          <p className="tnum w-full text-sm text-muted">
+            En yakın hedef: {nextGoal.name} · {shortDate(nextGoal.targetDate)} · {nextDays < 0 ? `${-nextDays} gün geçti` : nextDays === 0 ? 'bugün' : `${nextDays} gün kaldı`}
+          </p>
+        )}
       </div>
 
       {goals.length === 0 ? (
