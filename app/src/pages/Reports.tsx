@@ -109,7 +109,7 @@ export default function Reports() {
               value={view.biggest ? formatKurus(view.biggest.amountKurus) : '—'}
               sub={view.biggest ? `${cats.get(view.biggest.categoryId)?.name ?? ''} · ${longDate(view.biggest.date)}` : 'Gider yok'}
             />
-            <Highlight icon={CalendarDays} title="Günlük Ortalama Gider" value={formatKurus(view.avgDaily)} sub={`${period} aylık dönem toplamı ${formatKurus(view.total)}`} />
+            <Highlight icon={CalendarDays} title="Günlük Ortalama Gider" value={formatKurus(view.avgDaily)} sub={`Aylık ort. ${formatKurus(monthlyAverage(view.total, period))} · ${period} aylık toplam ${formatKurus(view.total)}`} />
           </div>
 
           <Card aria-labelledby="rp-trend">
