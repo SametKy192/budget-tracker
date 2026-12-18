@@ -1,3 +1,11 @@
+## 2026-12-18
+
+**Yapıldı:** Raporlar sayfasındaki "Günlük Ortalama Gider" kartına aylık ortalama gider eklendi (mevcut monthlyAverage kullanıldı).
+**Commit:** Reports: show monthly average expense on the daily average card
+**Geçen doğrulama:** npm ci, npm test (47/47), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (kart metninin görünümü); yeni mantık olmadığı için yeni test yok. Not: yerel dal ayrık HEAD'deydi, origin/main'e geçilerek devam edildi.
+**Sıradaki öneri:** Hedef kartına düzenleme kısayolu.
+
 ## 2026-12-17
 
 **Yapıldı:** Hedefler sayfasına "En yakın hedef" satırı eklendi (hedef tarihi en yakın açık hedef ve kaç gün kaldığı). README güncellendi.
