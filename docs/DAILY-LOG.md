@@ -1,3 +1,11 @@
+## 2026-12-19
+
+**Yapıldı:** Hedefler sayfasında hedefler artık hedef tarihine göre yakından uzağa sıralanıyor; tamamlanan hedefler en sonda. README güncellendi.
+**Commit:** Goals: sort by deadline with finished goals last
+**Geçen doğrulama:** npm ci, npm test (48/48, yeni sortGoals testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (kart sırasının görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-18
 
 **Yapıldı:** Raporlar sayfasındaki "Günlük Ortalama Gider" kartına aylık ortalama gider eklendi (mevcut monthlyAverage kullanıldı).
