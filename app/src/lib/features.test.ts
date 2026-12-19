@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, totalMonthlyNeed } from './calc.ts';
+import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, sortGoals, totalMonthlyNeed } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -258,4 +258,15 @@ test('nextGoalDeadline picks the earliest open goal and skips finished ones', ()
   assert.equal(nextGoalDeadline(goals)?.name, 'c');
   assert.equal(nextGoalDeadline([goals[0]]), null);
   assert.equal(nextGoalDeadline([]), null);
+});
+
+test('sortGoals puts open goals by target date first and finished goals last', () => {
+  const goals = [
+    { name: 'a', targetKurus: 1000, savedKurus: 1000, targetDate: '2026-01-01' },
+    { name: 'b', targetKurus: 1000, savedKurus: 100, targetDate: '2027-03-01' },
+    { name: 'c', targetKurus: 1000, savedKurus: 0, targetDate: '2026-12-31' },
+    { name: 'd', targetKurus: 1000, savedKurus: 0, targetDate: '2026-12-31' },
+  ];
+  assert.deepEqual(sortGoals(goals).map((g) => g.name), ['c', 'd', 'b', 'a']);
+  assert.deepEqual(sortGoals([]), []);
 });

@@ -3,7 +3,7 @@ import { Pencil, PiggyBank, Plus, Target, Trash2 } from 'lucide-react';
 import type { Goal } from '../data/types.ts';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
-import { daysUntil, estimateCompletion, goalsProgress, monthlyNeed, nextGoalDeadline, totalMonthlyNeed } from '../lib/calc.ts';
+import { daysUntil, estimateCompletion, goalsProgress, monthlyNeed, nextGoalDeadline, sortGoals, totalMonthlyNeed } from '../lib/calc.ts';
 import { longDate, shortDate, todayStr } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, EmptyState, IconButton, ProgressBar } from '../components/ui/primitives.tsx';
@@ -94,7 +94,7 @@ export default function Goals() {
         </Card>
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-          {goals.map((g) => (
+          {sortGoals(goals).map((g) => (
             <GoalCard key={g.id} goal={g} onAdd={() => setAdding(g)} onEdit={() => setEditing(g)} onDelete={() => remove(g)} />
           ))}
         </div>

@@ -274,3 +274,12 @@ export function nextGoalDeadline<G extends { targetKurus: number; savedKurus: nu
   }
   return next;
 }
+
+/** Goals ordered for display: open goals by target date (ties keep list order), finished goals last. */
+export function sortGoals<G extends { targetKurus: number; savedKurus: number; targetDate: string }>(goals: G[]): G[] {
+  const isDone = (g: G) => g.targetKurus > 0 && g.savedKurus >= g.targetKurus;
+  return goals
+    .map((g, i) => ({ g, i }))
+    .sort((a, b) => Number(isDone(a.g)) - Number(isDone(b.g)) || (isDone(a.g) ? 0 : a.g.targetDate.localeCompare(b.g.targetDate)) || a.i - b.i)
+    .map((x) => x.g);
+}
