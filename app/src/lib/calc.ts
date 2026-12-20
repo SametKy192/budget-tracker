@@ -283,3 +283,12 @@ export function sortGoals<G extends { targetKurus: number; savedKurus: number; t
     .sort((a, b) => Number(isDone(a.g)) - Number(isDone(b.g)) || (isDone(a.g) ? 0 : a.g.targetDate.localeCompare(b.g.targetDate)) || a.i - b.i)
     .map((x) => x.g);
 }
+
+/** The month with the highest expense (earliest wins ties). null when nothing was spent. */
+export function peakExpenseMonth<P extends { expense: number }>(points: P[]): P | null {
+  let peak: P | null = null;
+  for (const p of points) {
+    if (p.expense > 0 && (peak === null || p.expense > peak.expense)) peak = p;
+  }
+  return peak;
+}

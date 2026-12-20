@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, sortGoals, totalMonthlyNeed } from './calc.ts';
+import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, sortGoals, totalMonthlyNeed } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -269,4 +269,11 @@ test('sortGoals puts open goals by target date first and finished goals last', (
   ];
   assert.deepEqual(sortGoals(goals).map((g) => g.name), ['c', 'd', 'b', 'a']);
   assert.deepEqual(sortGoals([]), []);
+});
+
+test('peakExpenseMonth finds the month with the highest expense', () => {
+  const pts = [{ month: '2026-10', expense: 500 }, { month: '2026-11', expense: 900 }, { month: '2026-12', expense: 900 }];
+  assert.equal(peakExpenseMonth(pts)?.month, '2026-11');
+  assert.equal(peakExpenseMonth([{ month: '2026-10', expense: 0 }]), null);
+  assert.equal(peakExpenseMonth([]), null);
 });
