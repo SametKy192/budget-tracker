@@ -1,3 +1,11 @@
+## 2026-12-20
+
+**Yapıldı:** Raporlar sayfasında seçili dönemin en çok harcama yapılan ayı gösteriliyor (özet kartlarının altında tek satır). README güncellendi.
+**Commit:** Reports: show the month with the highest spending
+**Geçen doğrulama:** npm ci, npm test (49/49, yeni peakExpenseMonth testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-19
 
 **Yapıldı:** Hedefler sayfasında hedefler artık hedef tarihine göre yakından uzağa sıralanıyor; tamamlanan hedefler en sonda. README güncellendi.
