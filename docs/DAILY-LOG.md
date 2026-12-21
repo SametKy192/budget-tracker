@@ -1,3 +1,11 @@
+## 2026-12-21
+
+**Yapıldı:** Bütçeler sayfasında "Harcanan" kartının altına "Bütçenin %N'i kullanıldı" satırı eklendi (limit yoksa görünmez).
+**Commit:** Budgets: show how much of the total budget is used
+**Geçen doğrulama:** npm ci, npm test (50/50, yeni usedPercent testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü). Not: yerel dal ayrık HEAD'deydi, origin/main'e geçilerek devam edildi.
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-20
 
 **Yapıldı:** Raporlar sayfasında seçili dönemin en çok harcama yapılan ayı gösteriliyor (özet kartlarının altında tek satır). README güncellendi.
