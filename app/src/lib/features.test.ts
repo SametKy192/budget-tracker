@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, sortGoals, totalMonthlyNeed } from './calc.ts';
+import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -276,4 +276,11 @@ test('peakExpenseMonth finds the month with the highest expense', () => {
   assert.equal(peakExpenseMonth(pts)?.month, '2026-11');
   assert.equal(peakExpenseMonth([{ month: '2026-10', expense: 0 }]), null);
   assert.equal(peakExpenseMonth([]), null);
+});
+
+test('usedPercent rounds the share of the limit and ignores missing limits', () => {
+  assert.equal(usedPercent(tl(50), tl(200)), 25);
+  assert.equal(usedPercent(tl(250), tl(200)), 125);
+  assert.equal(usedPercent(0, tl(200)), 0);
+  assert.equal(usedPercent(tl(10), 0), null);
 });

@@ -3,7 +3,7 @@ import { Copy, Pencil, Plus } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import type { Category } from '../data/types.ts';
-import { STATUS_LABEL, budgetOverview, budgetStatus, changeLabel, overLimitCategories, summarize, type BudgetStatus } from '../lib/calc.ts';
+import { STATUS_LABEL, budgetOverview, budgetStatus, changeLabel, overLimitCategories, summarize, usedPercent, type BudgetStatus } from '../lib/calc.ts';
 import { monthLabel, monthOf, shiftMonth } from '../lib/date.ts';
 import { formatKurus } from '../lib/money.ts';
 import { Badge, Button, Card, ProgressBar, cx } from '../components/ui/primitives.tsx';
@@ -44,6 +44,7 @@ export default function Budgets() {
   const overview = budgetOverview(data.budgets, month, totalSpent, data.settings.defaultBudgetKurus);
   const overNames = overLimitCategories(spentBy, new Map(expenseCats.map((c) => [c.id, limitOf(c.id)]))).map((id) => expenseCats.find((c) => c.id === id)?.name ?? id);
   const prev = shiftMonth(month, -1);
+  const usedPct = usedPercent(overview.spent, overview.limit);
   const hasOwn = data.budgets.some((b) => b.month === month);
 
   const copy = () => {
@@ -55,7 +56,7 @@ export default function Budgets() {
     <div className="flex flex-col gap-4">
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Card aria-label="Toplam bütçe"><p className="text-sm text-muted">Toplam Bütçe</p><p className="tnum mt-2 text-[28px] font-bold leading-tight">{formatKurus(overview.limit)}</p></Card>
-        <Card aria-label="Harcanan"><p className="text-sm text-muted">Harcanan</p><p className="tnum mt-2 text-[28px] font-bold leading-tight text-expense">{formatKurus(overview.spent)}</p></Card>
+        <Card aria-label="Harcanan"><p className="text-sm text-muted">Harcanan</p><p className="tnum mt-2 text-[28px] font-bold leading-tight text-expense">{formatKurus(overview.spent)}</p>{usedPct !== null && <p className="tnum mt-1 text-xs text-muted">Bütçenin %{usedPct}’i kullanıldı</p>}</Card>
         <Card aria-label="Kalan"><p className="text-sm text-muted">{overview.remaining < 0 ? 'Aşılan' : 'Kalan'}</p><p className={cx('tnum mt-2 text-[28px] font-bold leading-tight', overview.remaining < 0 && 'text-expense')}>{formatKurus(Math.abs(overview.remaining))}</p></Card>
       </div>
 

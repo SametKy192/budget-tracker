@@ -292,3 +292,8 @@ export function peakExpenseMonth<P extends { expense: number }>(points: P[]): P 
   }
   return peak;
 }
+
+/** Share of the limit already spent, in whole percent. null when there is no limit. */
+export function usedPercent(spent: number, limit: number): number | null {
+  return limit > 0 ? Math.round((spent / limit) * 100) : null;
+}
