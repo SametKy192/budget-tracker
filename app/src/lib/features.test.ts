@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
+import { bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -283,4 +283,11 @@ test('usedPercent rounds the share of the limit and ignores missing limits', () 
   assert.equal(usedPercent(tl(250), tl(200)), 125);
   assert.equal(usedPercent(0, tl(200)), 0);
   assert.equal(usedPercent(tl(10), 0), null);
+});
+
+test('bestSavingsMonth finds the month with the highest positive net', () => {
+  const pts = [{ month: '2026-09', net: tl(100) }, { month: '2026-10', net: tl(500) }, { month: '2026-11', net: tl(500) }, { month: '2026-12', net: -tl(50) }];
+  assert.equal(bestSavingsMonth(pts)?.month, '2026-10');
+  assert.equal(bestSavingsMonth([{ month: '2026-10', net: 0 }, { month: '2026-11', net: -tl(5) }]), null);
+  assert.equal(bestSavingsMonth([]), null);
 });

@@ -297,3 +297,12 @@ export function peakExpenseMonth<P extends { expense: number }>(points: P[]): P 
 export function usedPercent(spent: number, limit: number): number | null {
   return limit > 0 ? Math.round((spent / limit) * 100) : null;
 }
+
+/** The month with the highest net savings (earliest wins ties). null when no month saved anything. */
+export function bestSavingsMonth<P extends { net: number }>(points: P[]): P | null {
+  let best: P | null = null;
+  for (const p of points) {
+    if (p.net > 0 && (best === null || p.net > best.net)) best = p;
+  }
+  return best;
+}
