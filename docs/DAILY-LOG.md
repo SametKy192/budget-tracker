@@ -1,3 +1,11 @@
+## 2026-12-22
+
+**Yapıldı:** Raporlar sayfasında "En çok harcanan ay" satırının altına "En çok biriktirilen ay" satırı eklendi (hiç birikim yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the month with the highest savings
+**Geçen doğrulama:** npm ci, npm test (51/51, yeni bestSavingsMonth testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-21
 
 **Yapıldı:** Bütçeler sayfasında "Harcanan" kartının altına "Bütçenin %N'i kullanıldı" satırı eklendi (limit yoksa görünmez).
