@@ -306,3 +306,9 @@ export function bestSavingsMonth<P extends { net: number }>(points: P[]): P | nu
   }
   return best;
 }
+
+/** Average net savings per month over the given points (rounded to whole kuruş). null when empty. */
+export function averageNet<P extends { net: number }>(points: P[]): number | null {
+  if (points.length === 0) return null;
+  return Math.round(points.reduce((sum, p) => sum + p.net, 0) / points.length);
+}

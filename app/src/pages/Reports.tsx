@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, bestSavingsMonth, monthlyAverage, overLimitHistory, peakExpenseMonth, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, averageNet, bestSavingsMonth, monthlyAverage, overLimitHistory, peakExpenseMonth, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -80,6 +80,7 @@ export default function Reports() {
   const rate = savingsRate(view.series);
   const peakMonth = peakExpenseMonth(view.series);
   const bestMonth = bestSavingsMonth(view.series);
+  const avgNet = averageNet(view.series);
   const empty = view.total === 0 && view.series.every((s) => s.income === 0);
 
   return (
@@ -122,6 +123,11 @@ export default function Reports() {
           {bestMonth && (
             <p className="tnum text-sm text-muted">
               En çok biriktirilen ay: {monthShort(bestMonth.month)} · {formatKurus(bestMonth.net)}
+            </p>
+          )}
+          {avgNet !== null && (
+            <p className="tnum text-sm text-muted">
+              Aylık ortalama birikim: {avgNet < 0 ? '−' : ''}{formatKurus(Math.abs(avgNet))}
             </p>
           )}
 
