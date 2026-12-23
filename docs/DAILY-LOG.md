@@ -1,3 +1,11 @@
+## 2026-12-23
+
+**Yapıldı:** Raporlar sayfasına "Aylık ortalama birikim" satırı eklendi (seçili dönemin ortalama net birikimi; eksiye düşerse eksi işaretiyle). README güncellendi.
+**Commit:** Reports: show average monthly savings
+**Geçen doğrulama:** npm ci, npm test (52/52, yeni averageNet testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-22
 
 **Yapıldı:** Raporlar sayfasında "En çok harcanan ay" satırının altına "En çok biriktirilen ay" satırı eklendi (hiç birikim yoksa görünmez). README güncellendi.
