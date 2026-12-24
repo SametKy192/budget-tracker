@@ -1,3 +1,11 @@
+## 2026-12-24
+
+**Yapıldı:** Raporlar sayfasına "Birikim yapılan ay: N / M" satırı eklendi (seçili dönemde kaç ay artıda bitti). README güncellendi.
+**Commit:** Reports: show how many months ended with savings
+**Geçen doğrulama:** npm ci, npm test (53/53, yeni savingMonthsCount testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-23
 
 **Yapıldı:** Raporlar sayfasına "Aylık ortalama birikim" satırı eklendi (seçili dönemin ortalama net birikimi; eksiye düşerse eksi işaretiyle). README güncellendi.
