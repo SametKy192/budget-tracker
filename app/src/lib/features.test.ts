@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { averageNet, bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
+import { averageNet, bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -296,4 +296,9 @@ test('averageNet averages net savings and allows negatives', () => {
   assert.equal(averageNet([{ net: tl(100) }, { net: tl(300) }]), tl(200));
   assert.equal(averageNet([{ net: tl(100) }, { net: -tl(300) }]), -tl(100));
   assert.equal(averageNet([]), null);
+});
+
+test('savingMonthsCount counts only months with positive net', () => {
+  assert.equal(savingMonthsCount([{ net: tl(100) }, { net: -tl(50) }, { net: 0 }, { net: tl(1) }]), 2);
+  assert.equal(savingMonthsCount([]), 0);
 });

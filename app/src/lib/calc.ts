@@ -312,3 +312,8 @@ export function averageNet<P extends { net: number }>(points: P[]): number | nul
   if (points.length === 0) return null;
   return Math.round(points.reduce((sum, p) => sum + p.net, 0) / points.length);
 }
+
+/** How many of the given months ended with positive net savings. */
+export function savingMonthsCount<P extends { net: number }>(points: P[]): number {
+  return points.filter((p) => p.net > 0).length;
+}
