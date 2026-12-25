@@ -1,3 +1,11 @@
+## 2026-12-25
+
+**Yapıldı:** Raporlar sayfasına "Harcamasız gün: N / M" satırı eklendi (seçili dönemde hiç gider girilmeyen günler). README güncellendi.
+**Commit:** Reports: show how many days had no spending
+**Geçen doğrulama:** npm ci, npm test (54/54, yeni noSpendDays testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-24
 
 **Yapıldı:** Raporlar sayfasına "Birikim yapılan ay: N / M" satırı eklendi (seçili dönemde kaç ay artıda bitti). README güncellendi.
