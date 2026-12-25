@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, averageNet, bestSavingsMonth, monthlyAverage, overLimitHistory, peakExpenseMonth, savingMonthsCount, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, averageNet, bestSavingsMonth, monthlyAverage, noSpendDays, overLimitHistory, peakExpenseMonth, savingMonthsCount, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -61,7 +61,7 @@ export default function Reports() {
     const end = monthOf(today) === endMonth ? today : `${endMonth}-${String(daysInMonth(endMonth)).padStart(2, '0')}`;
     const days = Math.max(1, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000) + 1);
 
-    return { series: trend(data.transactions, month, period), rows, total, top: rows[0], biggest, avgDaily: Math.round(total / days) };
+    return { series: trend(data.transactions, month, period), rows, total, top: rows[0], biggest, avgDaily: Math.round(total / days), calm: noSpendDays(data.transactions, start, end) };
   }, [data.transactions, month, period, today]);
 
   const worth = useMemo(
@@ -128,6 +128,9 @@ export default function Reports() {
           )}
           <p className="tnum text-sm text-muted">
             Birikim yapılan ay: {savedMonths} / {view.series.length}
+          </p>
+          <p className="tnum text-sm text-muted">
+            Harcamasız gün: {view.calm.free} / {view.calm.total}
           </p>
           {avgNet !== null && (
             <p className="tnum text-sm text-muted">

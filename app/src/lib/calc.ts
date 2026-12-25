@@ -317,3 +317,15 @@ export function averageNet<P extends { net: number }>(points: P[]): number | nul
 export function savingMonthsCount<P extends { net: number }>(points: P[]): number {
   return points.filter((p) => p.net > 0).length;
 }
+
+/** Days between `start` and `end` (inclusive) on which no expense was recorded. */
+export function noSpendDays(txs: Transaction[], start: string, end: string): { free: number; total: number } {
+  const spent = new Set(txs.filter((t) => t.type === 'expense').map((t) => t.date));
+  let free = 0;
+  let total = 0;
+  for (let d = start; d <= end; d = addDays(d, 1)) {
+    total++;
+    if (!spent.has(d)) free++;
+  }
+  return { free, total };
+}

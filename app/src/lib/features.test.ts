@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { averageNet, bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
+import { averageNet, bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, noSpendDays, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -301,4 +301,10 @@ test('averageNet averages net savings and allows negatives', () => {
 test('savingMonthsCount counts only months with positive net', () => {
   assert.equal(savingMonthsCount([{ net: tl(100) }, { net: -tl(50) }, { net: 0 }, { net: tl(1) }]), 2);
   assert.equal(savingMonthsCount([]), 0);
+});
+
+test('noSpendDays counts days without expenses, ignoring income', () => {
+  const txs = [tx('2026-10-02', 10), tx('2026-10-02', 20), tx('2026-10-04', 5), tx('2026-10-03', 900, 'maas', { type: 'income' })];
+  assert.deepEqual(noSpendDays(txs, '2026-10-01', '2026-10-05'), { free: 3, total: 5 });
+  assert.deepEqual(noSpendDays([], '2026-10-01', '2026-10-01'), { free: 1, total: 1 });
 });
