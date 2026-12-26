@@ -1,3 +1,11 @@
+## 2026-12-26
+
+**Yapıldı:** Raporlar sayfasında "Harcamasız gün" satırına "en uzun seri: N gün" eklendi (seri 1 günse görünmez). README güncellendi.
+**Commit:** Reports: show the longest no-spend streak
+**Geçen doğrulama:** npm ci, npm test (54/54, noSpendDays testi seri için genişletildi), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-25
 
 **Yapıldı:** Raporlar sayfasına "Harcamasız gün: N / M" satırı eklendi (seçili dönemde hiç gider girilmeyen günler). README güncellendi.
