@@ -130,7 +130,7 @@ export default function Reports() {
             Birikim yapılan ay: {savedMonths} / {view.series.length}
           </p>
           <p className="tnum text-sm text-muted">
-            Harcamasız gün: {view.calm.free} / {view.calm.total}
+            Harcamasız gün: {view.calm.free} / {view.calm.total}{view.calm.streak > 1 && ` · en uzun seri: ${view.calm.streak} gün`}
           </p>
           {avgNet !== null && (
             <p className="tnum text-sm text-muted">

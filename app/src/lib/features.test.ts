@@ -305,6 +305,7 @@ test('savingMonthsCount counts only months with positive net', () => {
 
 test('noSpendDays counts days without expenses, ignoring income', () => {
   const txs = [tx('2026-10-02', 10), tx('2026-10-02', 20), tx('2026-10-04', 5), tx('2026-10-03', 900, 'maas', { type: 'income' })];
-  assert.deepEqual(noSpendDays(txs, '2026-10-01', '2026-10-05'), { free: 3, total: 5 });
-  assert.deepEqual(noSpendDays([], '2026-10-01', '2026-10-01'), { free: 1, total: 1 });
+  assert.deepEqual(noSpendDays(txs, '2026-10-01', '2026-10-05'), { free: 3, total: 5, streak: 1 });
+  assert.deepEqual(noSpendDays([], '2026-10-01', '2026-10-01'), { free: 1, total: 1, streak: 1 });
+  assert.equal(noSpendDays([tx('2026-10-03', 10)], '2026-10-01', '2026-10-07').streak, 4);
 });

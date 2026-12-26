@@ -21,7 +21,7 @@ A Turkish-language personal finance web app. Your data stays in your browser; no
 - **Hesaplar:** nakit, banka, kart ve birikim hesapları, hesaplar arası transfer, USD / EUR hesapları (kurlar elle girilir), toplam varlık
 - **İşlemler:** arama, tür / kategori / ödeme yöntemi / tarih aralığı filtresi, sıralama, sayfalama, çoklu silme, CSV indirme, “Geri al”
 - **Bütçeler:** kategori bazlı limitler, durum etiketleri (Yolunda / Sınıra yakın / Aşıldı), limit aşılan kategorileri özetleyen uyarı, kategori kartında geçen aya göre harcama değişimi, geçen ayın bütçesini kopyalama
-- **Raporlar:** 3 / 6 / 12 aylık trend, net birikim çizgisi, net varlık geçmişi, en büyük harcamalar, bütçe aşım geçmişi, kategori karşılaştırması (aylık ortalama dahil), en çok harcanan ay, en çok biriktirilen ay, aylık ortalama birikim, birikim yapılan ay sayısı, harcamasız gün sayısı, öne çıkanlar
+- **Raporlar:** 3 / 6 / 12 aylık trend, net birikim çizgisi, net varlık geçmişi, en büyük harcamalar, bütçe aşım geçmişi, kategori karşılaştırması (aylık ortalama dahil), en çok harcanan ay, en çok biriktirilen ay, aylık ortalama birikim, birikim yapılan ay sayısı, harcamasız gün sayısı (en uzun seri dahil), öne çıkanlar
 - **Hedefler:** birikim hedefleri, para ekleme, tahmini tamamlanma tarihi, genel ilerleme yüzdesi, hedef tarihine kalan gün, tüm açık hedefler için aylık toplam gereken tutar, en yakın hedef tarihli hedefin özeti, hedefler yakın tarihten uzağa sıralı (tamamlananlar sonda)
 - **Ayarlar:** açık / koyu tema, varsayılan bütçe, kategori yönetimi, JSON yedek alma ve geri yükleme, demo veri
 - Tekrarlayan işlemler, klavyeyle tam kullanım, görünür odak halkası, WCAG AA kontrast, mobilde alt menü ve alttan açılan panel
