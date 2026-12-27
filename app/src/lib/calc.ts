@@ -336,3 +336,16 @@ export function noSpendDays(txs: Transaction[], start: string, end: string): { f
   }
   return { free, total, streak };
 }
+
+/** The day with the highest total expenses between `start` and `end` (earliest wins ties). null when nothing was spent. */
+export function peakSpendDay(txs: Transaction[], start: string, end: string): { date: string; kurus: number } | null {
+  const byDay = new Map<string, number>();
+  for (const t of txs) {
+    if (t.type === 'expense' && t.date >= start && t.date <= end) byDay.set(t.date, (byDay.get(t.date) ?? 0) + t.amountKurus);
+  }
+  let peak: { date: string; kurus: number } | null = null;
+  for (const [date, kurus] of byDay) {
+    if (peak === null || kurus > peak.kurus || (kurus === peak.kurus && date < peak.date)) peak = { date, kurus };
+  }
+  return peak;
+}

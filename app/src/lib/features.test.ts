@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { averageNet, bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, noSpendDays, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
+import { averageNet, bestSavingsMonth, changeLabel, daysUntil, monthlyAverage, noSpendDays, peakSpendDay, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -308,4 +308,10 @@ test('noSpendDays counts days without expenses, ignoring income', () => {
   assert.deepEqual(noSpendDays(txs, '2026-10-01', '2026-10-05'), { free: 3, total: 5, streak: 1 });
   assert.deepEqual(noSpendDays([], '2026-10-01', '2026-10-01'), { free: 1, total: 1, streak: 1 });
   assert.equal(noSpendDays([tx('2026-10-03', 10)], '2026-10-01', '2026-10-07').streak, 4);
+});
+
+test('peakSpendDay finds the costliest day, ignoring income and other periods', () => {
+  const txs = [tx('2026-10-02', 10), tx('2026-10-02', 20), tx('2026-10-04', 30), tx('2026-10-03', 900, 'maas', { type: 'income' }), tx('2026-11-01', 500)];
+  assert.deepEqual(peakSpendDay(txs, '2026-10-01', '2026-10-31'), { date: '2026-10-02', kurus: tl(30) });
+  assert.equal(peakSpendDay(txs, '2026-09-01', '2026-09-30'), null);
 });
