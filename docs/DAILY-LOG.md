@@ -1,3 +1,11 @@
+## 2026-12-27
+
+**Yapıldı:** Raporlar sayfasına "En çok harcanan gün: tarih · tutar" satırı eklendi (seçili dönemde en çok gider girilen gün; hiç gider yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the day with the highest spending
+**Geçen doğrulama:** npm ci, npm test (55/55, yeni peakSpendDay testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-26
 
 **Yapıldı:** Raporlar sayfasında "Harcamasız gün" satırına "en uzun seri: N gün" eklendi (seri 1 günse görünmez). README güncellendi.
