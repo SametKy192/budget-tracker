@@ -1,3 +1,11 @@
+## 2026-12-28
+
+**Yapıldı:** Raporlar sayfasına "Ortalama harcama: tutar · N işlem" satırı eklendi (seçili dönemde bir giderin ortalama tutarı; gider yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the average amount per expense
+**Geçen doğrulama:** npm ci, npm test (56/56, yeni averageExpense testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-27
 
 **Yapıldı:** Raporlar sayfasına "En çok harcanan gün: tarih · tutar" satırı eklendi (seçili dönemde en çok gider girilen gün; hiç gider yoksa görünmez). README güncellendi.
