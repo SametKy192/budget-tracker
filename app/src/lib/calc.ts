@@ -359,3 +359,18 @@ export function averageExpense(txs: Transaction[], start: string, end: string): 
   }
   return count === 0 ? null : { kurus: Math.round(sum / count), count };
 }
+
+/** The category with the most expenses between `start` and `end` (higher total wins ties, then id). null when nothing was spent. */
+export function busiestCategory(txs: Transaction[], start: string, end: string): { categoryId: string; count: number } | null {
+  const by = new Map<string, { count: number; kurus: number }>();
+  for (const t of txs) {
+    if (t.type !== 'expense' || t.date < start || t.date > end) continue;
+    const cur = by.get(t.categoryId) ?? { count: 0, kurus: 0 };
+    by.set(t.categoryId, { count: cur.count + 1, kurus: cur.kurus + t.amountKurus });
+  }
+  let best: { categoryId: string; count: number; kurus: number } | null = null;
+  for (const [categoryId, v] of by) {
+    if (best === null || v.count > best.count || (v.count === best.count && (v.kurus > best.kurus || (v.kurus === best.kurus && categoryId < best.categoryId)))) best = { categoryId, ...v };
+  }
+  return best && { categoryId: best.categoryId, count: best.count };
+}
