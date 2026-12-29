@@ -1,3 +1,11 @@
+## 2026-12-29
+
+**Yapıldı:** Raporlar sayfasına "En sık harcanan kategori: ad · N işlem" satırı eklendi (gider yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the most frequent spending category
+**Geçen doğrulama:** npm ci, npm test (57/57, yeni busiestCategory testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-28
 
 **Yapıldı:** Raporlar sayfasına "Ortalama harcama: tutar · N işlem" satırı eklendi (seçili dönemde bir giderin ortalama tutarı; gider yoksa görünmez). README güncellendi.
