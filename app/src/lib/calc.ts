@@ -374,3 +374,13 @@ export function busiestCategory(txs: Transaction[], start: string, end: string):
   }
   return best && { categoryId: best.categoryId, count: best.count };
 }
+
+/** The largest single income between `start` and `end` (earliest wins ties). null when there was no income. */
+export function biggestIncome(txs: Transaction[], start: string, end: string): { date: string; kurus: number } | null {
+  let best: { date: string; kurus: number } | null = null;
+  for (const t of txs) {
+    if (t.type !== 'income' || t.date < start || t.date > end) continue;
+    if (best === null || t.amountKurus > best.kurus || (t.amountKurus === best.kurus && t.date < best.date)) best = { date: t.date, kurus: t.amountKurus };
+  }
+  return best;
+}

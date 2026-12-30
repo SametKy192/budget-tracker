@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { averageExpense, averageNet, bestSavingsMonth, busiestCategory, changeLabel, daysUntil, monthlyAverage, noSpendDays, peakSpendDay, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
+import { averageExpense, averageNet, bestSavingsMonth, biggestIncome, busiestCategory, changeLabel, daysUntil, monthlyAverage, noSpendDays, peakSpendDay, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -326,4 +326,10 @@ test('busiestCategory picks the category with most expenses, ties go to the bigg
   const txs = [tx('2026-10-02', 10, 'market'), tx('2026-10-03', 5, 'market'), tx('2026-10-04', 100, 'fatura'), tx('2026-10-05', 90, 'fatura'), tx('2026-10-06', 900, 'maas', { type: 'income' }), tx('2026-11-01', 1, 'ulasim'), tx('2026-11-02', 1, 'ulasim'), tx('2026-11-03', 1, 'ulasim')];
   assert.deepEqual(busiestCategory(txs, '2026-10-01', '2026-10-31'), { categoryId: 'fatura', count: 2 });
   assert.equal(busiestCategory(txs, '2026-09-01', '2026-09-30'), null);
+});
+
+test('biggestIncome finds the largest income in the range, earliest date wins ties', () => {
+  const txs = [tx('2026-10-05', 900, 'maas', { type: 'income' }), tx('2026-10-20', 900, 'maas', { type: 'income' }), tx('2026-10-10', 300, 'maas', { type: 'income' }), tx('2026-10-11', 5000), tx('2026-11-01', 9999, 'maas', { type: 'income' })];
+  assert.deepEqual(biggestIncome(txs, '2026-10-01', '2026-10-31'), { date: '2026-10-05', kurus: tl(900) });
+  assert.equal(biggestIncome(txs, '2026-09-01', '2026-09-30'), null);
 });
