@@ -1,3 +1,11 @@
+## 2026-12-30
+
+**Yapıldı:** Raporlar sayfasına "En büyük gelir: tarih · tutar" satırı eklendi (gelir yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the biggest single income
+**Geçen doğrulama:** npm ci, npm test (58/58, yeni biggestIncome testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-29
 
 **Yapıldı:** Raporlar sayfasına "En sık harcanan kategori: ad · N işlem" satırı eklendi (gider yoksa görünmez). README güncellendi.
