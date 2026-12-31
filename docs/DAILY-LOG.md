@@ -1,3 +1,11 @@
+## 2026-12-31
+
+**Yapıldı:** Raporlar sayfasına "Ortalama gelir: tutar · N işlem" satırı eklendi (gelir yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the average amount per income
+**Geçen doğrulama:** npm ci, npm test (59/59, yeni averageIncome testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-30
 
 **Yapıldı:** Raporlar sayfasına "En büyük gelir: tarih · tutar" satırı eklendi (gelir yoksa görünmez). README güncellendi.
