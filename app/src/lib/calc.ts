@@ -384,3 +384,13 @@ export function biggestIncome(txs: Transaction[], start: string, end: string): {
   }
   return best;
 }
+
+/** Average amount of one income between `start` and `end` (rounded to kuruş) with how many there were. null when there is none. */
+export function averageIncome(txs: Transaction[], start: string, end: string): { kurus: number; count: number } | null {
+  let sum = 0;
+  let count = 0;
+  for (const t of txs) {
+    if (t.type === 'income' && t.date >= start && t.date <= end) { sum += t.amountKurus; count += 1; }
+  }
+  return count === 0 ? null : { kurus: Math.round(sum / count), count };
+}
