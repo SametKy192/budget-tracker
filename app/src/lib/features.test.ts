@@ -4,7 +4,7 @@ import { accountBalance, netWorthHistory, netWorthKurus, toKurus } from '../data
 import { DEFAULT_CATEGORIES } from '../data/categories.ts';
 import type { Account, Transaction, Transfer } from '../data/types.ts';
 import { createCategorizer, frequentTransactions, normalize } from './categorize.ts';
-import { averageExpense, averageIncome, averageNet, bestSavingsMonth, biggestIncome, busiestCategory, changeLabel, daysUntil, monthlyAverage, noSpendDays, peakSpendDay, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
+import { averageExpense, averageIncome, averageNet, incomeDays, bestSavingsMonth, biggestIncome, busiestCategory, changeLabel, daysUntil, monthlyAverage, noSpendDays, peakSpendDay, goalsProgress, nextGoalDeadline, overLimitCategories, overLimitHistory, peakExpenseMonth, savingMonthsCount, sortGoals, totalMonthlyNeed, usedPercent } from './calc.ts';
 import { buildInsights, projectMonthEnd, spentThroughDay } from './insights.ts';
 import { parseCsv, parseLooseAmount, parseLooseDate, parseStatement } from './statement.ts';
 
@@ -338,4 +338,10 @@ test('averageIncome averages single incomes, ignoring expenses and other periods
   const txs = [tx('2026-10-05', 900, 'maas', { type: 'income' }), tx('2026-10-20', 100, 'maas', { type: 'income' }), tx('2026-10-11', 5000), tx('2026-11-01', 9999, 'maas', { type: 'income' })];
   assert.deepEqual(averageIncome(txs, '2026-10-01', '2026-10-31'), { kurus: tl(500), count: 2 });
   assert.equal(averageIncome(txs, '2026-09-01', '2026-09-30'), null);
+});
+
+test('incomeDays counts distinct days with income, ignoring expenses and other periods', () => {
+  const txs = [tx('2026-10-05', 900, 'maas', { type: 'income' }), tx('2026-10-05', 100, 'maas', { type: 'income' }), tx('2026-10-20', 100, 'maas', { type: 'income' }), tx('2026-10-11', 5000), tx('2026-11-01', 9999, 'maas', { type: 'income' })];
+  assert.equal(incomeDays(txs, '2026-10-01', '2026-10-31'), 2);
+  assert.equal(incomeDays(txs, '2026-09-01', '2026-09-30'), 0);
 });

@@ -4,7 +4,7 @@ import { CalendarDays, Flame, Receipt, Tag } from 'lucide-react';
 import { useStore } from '../state/store.tsx';
 import { useUi } from '../state/ui.tsx';
 import { netWorthHistory } from '../data/accounts.ts';
-import { WEEKDAY_SHORT, averageExpense, averageIncome, averageNet, bestSavingsMonth, biggestIncome, busiestCategory, monthlyAverage, noSpendDays, overLimitHistory, peakSpendDay, peakExpenseMonth, savingMonthsCount, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
+import { WEEKDAY_SHORT, averageExpense, averageIncome, averageNet, incomeDays, bestSavingsMonth, biggestIncome, busiestCategory, monthlyAverage, noSpendDays, overLimitHistory, peakSpendDay, peakExpenseMonth, savingMonthsCount, savingsRate, spendByWeekday, topExpenses, trend } from '../lib/calc.ts';
 import { daysInMonth, lastNMonths, longDate, monthOf, monthShort, shiftMonth, todayStr } from '../lib/date.ts';
 import { formatCompactKurus, formatKurus } from '../lib/money.ts';
 import { Card, CardHeader, EmptyState, Segmented, cx } from '../components/ui/primitives.tsx';
@@ -61,7 +61,7 @@ export default function Reports() {
     const end = monthOf(today) === endMonth ? today : `${endMonth}-${String(daysInMonth(endMonth)).padStart(2, '0')}`;
     const days = Math.max(1, Math.round((new Date(end).getTime() - new Date(start).getTime()) / 86_400_000) + 1);
 
-    return { series: trend(data.transactions, month, period), rows, total, top: rows[0], biggest, avgDaily: Math.round(total / days), calm: noSpendDays(data.transactions, start, end), peakDay: peakSpendDay(data.transactions, start, end), avgExpense: averageExpense(data.transactions, start, end), busiest: busiestCategory(data.transactions, start, end), topIncome: biggestIncome(data.transactions, start, end), avgIncome: averageIncome(data.transactions, start, end) };
+    return { series: trend(data.transactions, month, period), rows, total, top: rows[0], biggest, avgDaily: Math.round(total / days), calm: noSpendDays(data.transactions, start, end), peakDay: peakSpendDay(data.transactions, start, end), avgExpense: averageExpense(data.transactions, start, end), busiest: busiestCategory(data.transactions, start, end), topIncome: biggestIncome(data.transactions, start, end), avgIncome: averageIncome(data.transactions, start, end), incomeDayCount: incomeDays(data.transactions, start, end) };
   }, [data.transactions, month, period, today]);
 
   const worth = useMemo(
@@ -155,6 +155,11 @@ export default function Reports() {
           {view.avgIncome && (
             <p className="tnum text-sm text-muted">
               Ortalama gelir: {formatKurus(view.avgIncome.kurus)} · {view.avgIncome.count} işlem
+            </p>
+          )}
+          {view.incomeDayCount > 0 && (
+            <p className="tnum text-sm text-muted">
+              Gelir gelen gün: {view.incomeDayCount} gün
             </p>
           )}
           {avgNet !== null && (

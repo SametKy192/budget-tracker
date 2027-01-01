@@ -394,3 +394,12 @@ export function averageIncome(txs: Transaction[], start: string, end: string): {
   }
   return count === 0 ? null : { kurus: Math.round(sum / count), count };
 }
+
+/** How many different days between `start` and `end` had at least one income. */
+export function incomeDays(txs: Transaction[], start: string, end: string): number {
+  const days = new Set<string>();
+  for (const t of txs) {
+    if (t.type === 'income' && t.date >= start && t.date <= end) days.add(t.date);
+  }
+  return days.size;
+}
