@@ -1,3 +1,11 @@
+## 2027-01-01
+
+**Yapıldı:** Raporlar sayfasına "Gelir gelen gün: N gün" satırı eklendi (gelir yoksa görünmez). README güncellendi.
+**Commit:** Reports: show how many days had income
+**Geçen doğrulama:** npm ci, npm test (60/60, yeni incomeDays testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2026-12-31
 
 **Yapıldı:** Raporlar sayfasına "Ortalama gelir: tutar · N işlem" satırı eklendi (gelir yoksa görünmez). README güncellendi.
