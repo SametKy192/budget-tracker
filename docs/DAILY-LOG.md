@@ -1,3 +1,11 @@
+## 2027-01-02
+
+**Yapıldı:** Raporlar sayfasına "En küçük harcama: tarih · tutar" satırı eklendi (gider yoksa görünmez). README güncellendi.
+**Commit:** Reports: show the smallest single expense
+**Geçen doğrulama:** npm ci, npm test (61/61, yeni smallestExpense testi dahil), npm run build.
+**Doğrulanmayan:** tarayıcıda denenmedi (satırın görünümü).
+**Sıradaki öneri:** Raporlarda kategori bazlı yıllık özet.
+
 ## 2027-01-01
 
 **Yapıldı:** Raporlar sayfasına "Gelir gelen gün: N gün" satırı eklendi (gelir yoksa görünmez). README güncellendi.
