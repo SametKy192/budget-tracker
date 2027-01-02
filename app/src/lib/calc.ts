@@ -403,3 +403,13 @@ export function incomeDays(txs: Transaction[], start: string, end: string): numb
   }
   return days.size;
 }
+
+/** The smallest single expense between `start` and `end` (earliest wins ties). null when nothing was spent. */
+export function smallestExpense(txs: Transaction[], start: string, end: string): { date: string; kurus: number } | null {
+  let best: { date: string; kurus: number } | null = null;
+  for (const t of txs) {
+    if (t.type !== 'expense' || t.date < start || t.date > end) continue;
+    if (best === null || t.amountKurus < best.kurus || (t.amountKurus === best.kurus && t.date < best.date)) best = { date: t.date, kurus: t.amountKurus };
+  }
+  return best;
+}
